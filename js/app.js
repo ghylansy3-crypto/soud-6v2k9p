@@ -21,16 +21,16 @@ function sessionBody(){
     const logged = SESS.sets[x.id] || [];
     const pills = Array.from({length:x.sets}, (_,i)=>{
       const s = logged[i];
-      return `<button class="tag ${s?'on':''}" data-a="setTap" data-ex="${x.id}" data-i="${i}" data-reps="${x.reps}">
-        ${s ? (s.w? fmtNum(s.w)+' كغ × '+s.r : s.r+' ريبس') : 'س'+(i+1)}</button>`;
+      const lbl = s ? ('سيت '+(i+1)+' · ' + L((s.w? fmtNum(s.w)+' kg × ':'')+s.r)) : ('سيت '+(i+1));
+      return `<button class="tag ${s?'on':''}" data-a="setTap" data-ex="${x.id}" data-i="${i}" data-reps="${x.reps}">${lbl}</button>`;
     }).join('');
     return `<div class="card tight" style="margin-bottom:8px">
       <div class="row between">
         <div style="font-weight:700;font-size:14px">${e.n}</div>
         <button class="tiny muted" data-a="openEx" data-id="${x.id}" style="padding:2px 6px">كيفاش؟</button>
       </div>
-      <div class="small muted" style="margin:2px 0 8px">${x.sets} سيت × ${x.reps} · راحة ${x.rest}ث${sg.w?' · مقترح '+fmtNum(sg.w)+' كغ':''}</div>
-      <div class="tagrow" style="margin-bottom:0">${pills}</div>
+      <div class="small muted" style="margin:2px 0 8px">${x.sets} سيت × ${L(x.reps)} · راحة ${L(x.rest)} ث${sg.w?' · مقترح '+L(fmtNum(sg.w))+' كغ':''}</div>
+      <div class="setgrid">${pills}</div>
     </div>`;
   }).join('') + `
   <button class="btn pri wide" style="margin-top:4px" data-a="saveSession">سالي الجلسة</button>
@@ -270,9 +270,9 @@ Output ONLY lines in this exact format, nothing else:
 wrong ||| right ||| reason in Moroccan Darija, short
 One line per mistake. Maximum 8 lines. If there are no mistakes, output exactly: PERFECT ||| PERFECT ||| ما كاين حتى غلطة، زوين`;
 
-async function gemini(contents, system, maxTokens){
-  const key = Store.data.settings.geminiKey;
-  const model = Store.data.settings.model || 'gemini-2.5-flash';
+const MODELS = ['gemini-3.6-flash','gemini-3.5-flash-lite','gemini-3.8-flash','gemini-2.5-flash'];
+
+async function callModel(model, key, contents, system, maxTokens){
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
   const body = {
     system_instruction: { parts:[{ text: system }] },
@@ -284,11 +284,33 @@ async function gemini(contents, system, maxTokens){
     const t = await r.text();
     let msg = 'HTTP ' + r.status;
     try{ const j = JSON.parse(t); if(j.error && j.error.message) msg = j.error.message; }catch(e){}
-    throw new Error(msg);
+    const err = new Error(msg); err.status = r.status; throw err;
   }
   const j = await r.json();
   const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
-  return parts.map(p=>p.text||'').join('').trim();
+  const out = parts.map(p=>p.text||'').join('').trim();
+  if(!out) throw new Error('جواب خاوي');
+  return out;
+}
+
+/* إلا كان السمية ديال الموديل ما بقاتش موجودة، كيقلب بوحدو على واحد آخر خدام */
+async function gemini(contents, system, maxTokens){
+  const key = Store.data.settings.geminiKey;
+  const prefer = Store.data.settings.model || MODELS[0];
+  const list = [prefer].concat(MODELS.filter(m=>m!==prefer));
+  let lastErr = null;
+  for(const model of list){
+    try{
+      const out = await callModel(model, key, contents, system, maxTokens);
+      if(model !== Store.data.settings.model){ Store.data.settings.model = model; Store.save(); }
+      return out;
+    }catch(e){
+      lastErr = e;
+      const retryable = e.status === 404 || /not found|not supported|does not exist|unsupported|deprecated/i.test(e.message||'');
+      if(!retryable) break;
+    }
+  }
+  throw lastErr || new Error('ما قدرتش');
 }
 
 async function chatSend(){
@@ -518,6 +540,7 @@ document.addEventListener('change', (e)=>{
   if(id === 'setKcal'){ Store.data.goals.kcal = parseInt(e.target.value)||2400; Store.save(); render(); }
   if(id === 'setProt'){ Store.data.goals.protein = parseInt(e.target.value)||125; Store.save(); render(); }
   if(id === 'setRemind'){ Store.data.settings.remindAt = e.target.value; Store.save(); render(); }
+  if(id === 'setModel'){ const v=(e.target.value||'').trim(); if(v){ Store.data.settings.model=v; Store.save(); toast('الموديل تبدل'); } }
   if(id === 'setKey'){
     const v = (e.target.value||'').trim();
     if(v && v.length >= 20 && v.indexOf('•') === -1){ Store.data.settings.geminiKey = v; Store.save(); toast('المفتاح تبدل'); }

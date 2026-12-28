@@ -11,6 +11,7 @@ function addDays(k, n){ const d = parseKey(k); d.setDate(d.getDate()+n); return 
 function diffDays(a, b){ return Math.round((parseKey(b) - parseKey(a)) / DAY_MS); }
 function weekStart(k){ const d = parseKey(k); const wd = (d.getDay()+6)%7; d.setDate(d.getDate()-wd); return dateKey(d); }
 function fmtNum(n){ return (Math.round(n*10)/10).toString().replace('.0',''); }
+function L(t){ return '<span class="ltr">'+t+'</span>'; }
 
 const DEF = () => ({
   v: 1,
@@ -24,7 +25,7 @@ const DEF = () => ({
   en: {},
   mistakes: [],
   chat: [],
-  settings: { theme:'dark', remindOn:false, remindAt:'20:30', geminiKey:'', model:'gemini-2.5-flash', lastNotif:'' },
+  settings: { theme:'dark', remindOn:false, remindAt:'20:30', geminiKey:'', model:'gemini-3.6-flash', lastNotif:'' },
   best: { streak: 0, week: 0 },
   seen: { day1: false }
 });
@@ -105,7 +106,11 @@ function weekStreak(){
   return run;
 }
 
-function dayNumber(){ const n = diffDays(Store.data.start, todayKey()) + 1; return n; }
+function dayNumber(){
+  const any = Object.keys(Store.data.checks).some(k=>checkCount(k) > 0);
+  if(!any) return 0;
+  return diffDays(Store.data.start, todayKey()) + 1;
+}
 function challengeDay(k){ return diffDays(Store.data.start, k) + 1; }
 
 /* ---------- التمرين ---------- */

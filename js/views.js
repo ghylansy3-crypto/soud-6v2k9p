@@ -49,16 +49,16 @@ function viewToday(){
   <div class="hero">
     <div class="hero-top">
       <div class="grow">
-        <div class="dnum">النهار ${arabicNum(n>0?Math.min(n,90):1)} من ٩٠</div>
+        <div class="dnum">النهار ${arabicNum(Math.min(Math.max(n,0),90))} من ٩٠</div>
         <div class="dtitle">${greeting()}</div>
-        <div class="dsub">${dateStr}${n<1?' · التحدي كيبدا '+Store.data.start:''}</div>
+        <div class="dsub">${n<1 ? 'مازال ما تسجل حتى تشيك — سجل أول واحد' : 'باقي '+arabicNum(Math.max(0,90-n))+' نهار'}</div>
       </div>
       ${ringSvg(kcalPct, fmtNum(tot.kcal), 'من '+g.kcal)}
     </div>
     <div class="streak">
       <span class="flame">${st.run>0?'🔥':'<i class="dot"></i>'}</span>
       <div><span class="n">${arabicNum(st.run)}</span> <span class="small muted">نهار متتالي</span>
-        <div class="l">${st.paused?'نهار مقيّد — الستريك محفوظ. رجع اليوم.':'ستريك الأسبوع: '+(ws?arabicNum(ws):'ولا')+' · أحسن: '+(d.best.streak?arabicNum(d.best.streak):'ولا')}</div>
+        <div class="l">${st.paused?'نهار مقيد — الستريك محفوظ. رجع اليوم.':'ستريك الأسبوع: '+(ws?arabicNum(ws):'ما بداش')+' · أحسن: '+(d.best.streak?arabicNum(d.best.streak):'ما بداش')}</div>
       </div>
       <div class="dots">${Array.from({length:7},(_,i)=>{ const kk = addDays(k, i-6); return `<i class="${dayDone(kk)?'on':''}"></i>`; }).join('')}</div>
     </div>
@@ -86,11 +86,11 @@ function viewToday(){
   <div class="card">
     <div class="card-h"><h3>الماكلة</h3><div class="grow"></div><span class="chip ltr">${fmtNum(tot.kcal)} / ${g.kcal}</span></div>
     <div class="macro">
-      <div class="lbl"><span>كالوري</span><b>${Math.round(tot.kcal)} / ${g.kcal}</b></div>
+      <div class="lbl"><span>كالوري</span><b>${L(Math.round(tot.kcal)+" / "+g.kcal)}</b></div>
       <div class="bar ${tot.kcal>g.kcal*1.05?'over':tot.kcal>g.kcal*0.9?'ok':''}"><i style="width:${Math.min(100,tot.kcal/g.kcal*100)}%"></i></div>
     </div>
     <div class="macro">
-      <div class="lbl"><span>بروتين</span><b>${Math.round(tot.p)} / ${g.protein}غ</b></div>
+      <div class="lbl"><span>بروتين</span><b>${L(Math.round(tot.p)+" / "+g.protein)} غ</b></div>
       <div class="bar ${tot.p>=g.protein?'ok':''}"><i style="width:${Math.min(100,tot.p/g.protein*100)}%"></i></div>
     </div>
     <div class="row" style="gap:8px;margin-top:12px">
@@ -218,7 +218,7 @@ function sheetDay(id){
     p.ex.map(x=>{
       const e = EX[x.id];
       return `<div class="ex" data-a="openEx" data-id="${x.id}">
-        <div class="grow"><div class="nm">${e.n}</div><div class="tg">${x.sets} سيت · ${x.reps} ريبس · راحة ${x.rest}ث</div></div>
+        <div class="grow"><div class="nm">${e.n}</div><div class="tg">${x.sets} سيت · ${L(x.reps)} ريبس · راحة ${L(x.rest)} ث</div></div>
         <div class="tiny muted">›</div></div>`;
     }).join('');
 }
@@ -232,7 +232,7 @@ function viewFood(){
     <div class="card-h"><h3>نهار اليوم</h3><div class="grow"></div><span class="chip ltr ${tot.kcal>=g.kcal?'ok':''}">${Math.round(tot.kcal)} / ${g.kcal}</span></div>
     <div class="macro"><div class="lbl"><span>كالوري</span><b>${Math.round(tot.kcal)}</b></div>
       <div class="bar ${tot.kcal>g.kcal*1.05?'over':tot.kcal>g.kcal*0.9?'ok':''}"><i style="width:${Math.min(100,tot.kcal/g.kcal*100)}%"></i></div></div>
-    <div class="macro"><div class="lbl"><span>بروتين ${Math.round(tot.p)}غ</span><b>${Math.round(tot.p)} / ${g.protein}غ</b></div>
+    <div class="macro"><div class="lbl"><span>بروتين</span><b>${L(Math.round(tot.p)+" / "+g.protein)} غ</b></div>
       <div class="bar ${tot.p>=g.protein?'ok':''}"><i style="width:${Math.min(100,tot.p/g.protein*100)}%"></i></div></div>
     <div class="grid3" style="margin-top:12px">
       <div class="center"><div class="small muted">كربو</div><div style="font-weight:700">${Math.round(tot.c)}غ</div></div>
@@ -300,6 +300,22 @@ function sheetPantry(){
   <button class="btn pri wide" style="margin-top:8px" data-a="pantryGo">${sel.size? 'شوف الوجبات ('+sel.size+')' : 'ختار على الأقل 3 مكونات'}</button>`;
 }
 
+function mealCard(x, withMissing){
+  const {m, mm, missing} = x;
+  return `<div class="card tight" style="margin-bottom:8px">
+    <div class="row between" style="margin-bottom:4px">
+      <div style="font-size:15px;font-weight:800">${m.n}</div>
+      <div style="color:var(--accent2);font-weight:700;font-size:12px">${L(Math.round(mm.p)+'غ')}</div>
+    </div>
+    <div class="small muted">${L(Math.round(mm.kcal))} كالوري · بروتين ${L(Math.round(mm.p))}غ · كربو ${L(Math.round(mm.c))}غ · دهون ${L(Math.round(mm.f))}غ</div>
+    ${withMissing && missing.length ? `<div class="tiny" style="color:var(--accent2);margin-top:4px">ينقصك: ${missing.join('، ')}</div>` : ''}
+    <div class="row" style="gap:6px;margin-top:8px">
+      <button class="btn sm pri grow" data-a="logMeal" data-id="${m.id}" data-m="1">سجلها</button>
+      <button class="btn sm" data-a="openMeal" data-id="${m.id}">التفاصيل</button>
+    </div>
+  </div>`;
+}
+
 function sheetPantryResults(){
   const sel = pantrySel || new Set();
   const g = Store.data.goals, k = todayKey(), tot = foodTotals(k);
@@ -307,33 +323,30 @@ function sheetPantryResults(){
   const scored = MEALS.map(m=>{
     const need = m.items.map(([id])=>id);
     const have = need.filter(id=>sel.has(id)).length;
+    const missing = need.filter(id=>!sel.has(id)).map(id=>FOODS[id].n);
     const mm = mealMacros(m);
-    const miss = need.length - have;
-    // score: ingredients available, then protein fit for remaining, then calories fit
     const pFit = Math.min(mm.p, remP) / Math.max(remP, 1);
     const kFit = 1 - Math.min(1, Math.abs(remK - mm.kcal) / Math.max(remK, 600));
-    return { m, mm, miss, have, score: have*10 - miss*6 + pFit*6 + kFit*3 };
-  }).filter(x=>x.have >= Math.max(2, Math.ceil(x.m.items.length*0.6)))
-    .sort((a,b)=>b.score-a.score).slice(0,6);
+    return { m, mm, missing, have, score: have*10 - missing.length*6 + pFit*6 + kFit*3 };
+  }).filter(x=>x.have >= Math.max(2, Math.ceil(x.m.items.length*0.6)));
 
-  if(!scored.length) return `<div class="empty">ما لقيتش وجبة بمكونات ناقصة شوية. زيد مكون ولا جوج.</div>
-    <button class="btn wide" data-a="pantryBack">رجع للمكونات</button>`;
+  const ready = scored.filter(x=>x.missing.length === 0).sort((a,b)=>b.score-a.score).slice(0,5);
+  const close = scored.filter(x=>x.missing.length === 1).sort((a,b)=>b.score-a.score).slice(0,4);
 
-  return `
-  <div class="small muted" style="margin-bottom:10px">باقي ليك ${Math.round(remK)} كالوري و${Math.round(remP)}غ بروتين. هادو الوجبات اللي كتقرب من الهدف بأقل حاجة ناقصة.</div>
-  ${scored.map(({m,mm,miss})=>`
-    <div class="card tight" style="margin-bottom:8px">
-      <div class="row between" style="margin-bottom:6px">
-        <div class="t" style="font-size:14px;font-weight:700">${m.n}</div>
-        <div class="n" style="color:var(--accent2);font-weight:700">${Math.round(mm.p)}غ ب</div>
-      </div>
-      <div class="small muted">${Math.round(mm.kcal)} كالوري · ${Math.round(mm.c)}غ كربو · ${Math.round(mm.f)}غ دهون${miss?` · ناقص ${miss} مكون`:''}</div>
-      <div class="row" style="gap:6px;margin-top:8px">
-        <button class="btn sm pri grow" data-a="logMeal" data-id="${m.id}" data-m="1">سجلها</button>
-        <button class="btn sm" data-a="openMeal" data-id="${m.id}">التفاصيل</button>
-      </div>
-    </div>`).join('')}
-  <button class="btn wide sm" data-a="pantryBack">بدّل المكونات</button>`;
+  const head = `<div class="small muted" style="margin-bottom:10px">باقي ليك ${L(Math.round(remK))} كالوري و${L(Math.round(remP)+'غ')} بروتين.</div>`;
+
+  if(!ready.length && !close.length)
+    return head + `<div class="empty">ما لقيتش وجبة من هاد المكونات. زيد مكون واحد ولا جوج.</div>
+      <button class="btn wide" data-a="pantryBack">رجع للمكونات</button>`;
+
+  return head
+    + (ready.length
+        ? `<div class="tiny muted" style="margin-bottom:6px">واجدين دابا — كل المكونات عندك</div>` + ready.map(x=>mealCard(x,false)).join('')
+        : `<div class="okbox" style="margin-bottom:10px">ما كاينش وجبة كاملة بهاد المكونات. هادي كتقرب، ناقصها مكون واحد.</div>`)
+    + (close.length
+        ? `<div class="tiny muted" style="margin:14px 0 6px">بشوية زيادة — مكون واحد ناقص</div>` + close.map(x=>mealCard(x,true)).join('')
+        : '')
+    + `<button class="btn wide sm" style="margin-top:6px" data-a="pantryBack">بدّل المكونات</button>`;
 }
 
 /* ============ التقدم ============ */
@@ -561,6 +574,10 @@ function sheetSettings(){
   <div class="field"><label>مفتاح Gemini</label>
     <input class="inp" id="setKey" type="password" dir="ltr" value="${s.geminiKey? '••••••••••••'+s.geminiKey.slice(-4):''}" placeholder="AIza...">
   </div>
+  <div class="field"><label>موديل Gemini</label>
+    <input class="inp" id="setModel" dir="ltr" value="${esc(s.model||'gemini-3.6-flash')}">
+    <div class="note" style="margin-top:5px">إلا تبدل ولا تحيد، التطبيق كيقلب بوحدو على موديل خدام.</div>
+  </div>
   <div class="sp"></div>
   <button class="btn wide" data-a="export">خرج البيانات (JSON)</button>
   <button class="btn wide" style="margin-top:8px" data-a="importBtn">دخل البيانات</button>
@@ -580,7 +597,8 @@ function render(){
   if(currentTab==='prog') hydratePhotos();
   if(currentTab==='en') renderRecordings();
   if(currentTab==='chat') scrollChat();
-  const n = dayNumber();
-  $('#hdrMeta').textContent = n>0 ? `النهار ${arabicNum(Math.min(n,90))} من ٩٠ · ${Store.data.settings.remindOn?'تذكير '+Store.data.settings.remindAt:'بلا تذكير'}` : 'التحدي ما بداش';
+  const st = Store.data.settings;
+  const dstr = new Intl.DateTimeFormat('ar-MA',{weekday:'short', day:'numeric', month:'short'}).format(new Date());
+  $('#hdrMeta').textContent = dstr + ' · ' + (st.remindOn ? 'تذكير '+st.remindAt : 'بلا تذكير');
   $$('#tabs .ic').forEach(el=>{ el.innerHTML = ICON[el.dataset.i] || ''; });
 }
