@@ -263,10 +263,13 @@ function toast(msg){
   t.textContent = msg; t.classList.add('on');
   clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2400);
 }
-function openSheet(title, html){
+function openSheet(title, html, keepScroll){
+  const b = $('#sheetBody');
+  const st = keepScroll && b ? b.scrollTop : 0;
   $('#sheetTitle').textContent = title;
-  $('#sheetBody').innerHTML = html;
+  b.innerHTML = html;
   const w = $('#sheetWrap'); w.classList.add('open'); w.setAttribute('aria-hidden','false');
+  if(st) requestAnimationFrame(()=>{ b.scrollTop = st; });
 }
 function closeSheet(){
   const w = $('#sheetWrap'); w.classList.remove('open'); w.setAttribute('aria-hidden','true');

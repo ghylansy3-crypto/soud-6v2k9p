@@ -47,7 +47,7 @@ function setTap(exId, i, repsRange){
   }
   logged[i] = { w: sg.w, r: sg.r };
   vibrate(14);
-  openSheet('جلسة ' + SESS.day, sessionBody());
+  openSheet('جلسة ' + SESS.day, sessionBody(), true);
 }
 
 function editorBody(exId, i){
@@ -398,12 +398,12 @@ const ACT = {
     if(!EDIT) return;
     const w = parseFloat($('#edW').value) || 0, r = parseInt($('#edR').value) || 0;
     SESS.sets[EDIT.exId][EDIT.i] = { w, r };
-    openSheet('جلسة ' + SESS.day, sessionBody());
+    openSheet('جلسة ' + SESS.day, sessionBody(), true);
   },
   setDel: ()=>{
     if(!EDIT) return;
     SESS.sets[EDIT.exId][EDIT.i] = null;
-    openSheet('جلسة ' + SESS.day, sessionBody());
+    openSheet('جلسة ' + SESS.day, sessionBody(), true);
   },
   saveSession: ()=>saveSession(),
   posture: ()=>openSheet('تصحيح الكتف — 6 دقايق', POSTURE.map(id=>{
