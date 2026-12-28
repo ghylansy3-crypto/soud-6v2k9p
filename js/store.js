@@ -146,7 +146,10 @@ function prOf(exId){
 }
 function suggest(exId, repsRange){
   const last = lastSetsOf(exId);
-  if(!last) return { w: 0, r: parseInt(String(repsRange).split('-')[0]) || 10 };
+  if(!last){
+    const e = EX[exId] || {};
+    return { w: e.start || 0, r: parseInt(String(repsRange).split('-')[0]) || 10 };
+  }
   const top = Math.max(...last.map(s=>s.r||0));
   const w = last[0].w || 0;
   const maxR = parseInt(String(repsRange).split('-')[1]) || 10;

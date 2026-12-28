@@ -19,10 +19,13 @@ function sessionBody(){
     const e = EX[x.id];
     const sg = suggest(x.id, x.reps);
     const logged = SESS.sets[x.id] || [];
+    let next = 0;
+    while(next < x.sets && logged[next]) next++;
     const pills = Array.from({length:x.sets}, (_,i)=>{
       const s = logged[i];
-      const lbl = s ? ('سيت '+(i+1)+' · ' + L((s.w? fmtNum(s.w)+' kg × ':'')+s.r)) : ('سيت '+(i+1));
-      return `<button class="tag ${s?'on':''}" data-a="setTap" data-ex="${x.id}" data-i="${i}" data-reps="${x.reps}">${lbl}</button>`;
+      const cls = s ? 'tag done' : (i === next ? 'tag on' : 'tag');
+      const lbl = s ? ('✓ سيت '+(i+1)+' · ' + L((s.w? fmtNum(s.w)+' kg × ':'')+s.r)) : ('سيت '+(i+1));
+      return `<button class="${cls}" data-a="setTap" data-ex="${x.id}" data-i="${i}" data-reps="${x.reps}">${lbl}</button>`;
     }).join('');
     return `<div class="card tight" style="margin-bottom:8px">
       <div class="row between">
@@ -34,7 +37,8 @@ function sessionBody(){
     </div>`;
   }).join('') + `
   <button class="btn pri wide" style="margin-top:4px" data-a="saveSession">سالي الجلسة</button>
-  <div class="note" style="margin-top:8px">كل ضغطة على «س1» كتسجل السيت بالوزن والريبس المقترحين (من الجلسة اللي فاتت). إلا بغيتي تبدل، دوس على السيت المسجل.</div>`;
+  ${Store.data.sessions.length ? '' : '<div class="okbox" style="margin-top:10px"><b>أول جلسة:</b> الأوزان المقترحة محافظة على قصد. جرب خفيف وتعلم الحركة مزيان — إلا كملتي آخر سيت بسهولة، زيد 2 كغ الجلسة الجاية. ما كاين حتى شي عيب تبدا خفيف.</div>'}
+  <div class="note" style="margin-top:8px">دوس على السيت باش تسجلو بالوزن والريبس المقترحين. إلا بغيتي تبدل، دوس على السيت المسجل.</div>`;
 }
 
 function setTap(exId, i, repsRange){

@@ -308,7 +308,7 @@ function mealCard(x, withMissing){
       <div style="color:var(--accent2);font-weight:700;font-size:12px">${L(Math.round(mm.p)+'غ')}</div>
     </div>
     <div class="small muted">${L(Math.round(mm.kcal))} كالوري · بروتين ${L(Math.round(mm.p))}غ · كربو ${L(Math.round(mm.c))}غ · دهون ${L(Math.round(mm.f))}غ</div>
-    ${withMissing && missing.length ? `<div class="tiny" style="color:var(--accent2);margin-top:4px">ينقصك: ${missing.join('، ')}</div>` : ''}
+    ${withMissing && (missing.length || (x.cook||[]).length) ? `<div class="tiny" style="color:var(--accent2);margin-top:4px">${missing.length?'ينقصك: '+missing.join('، '):''}${missing.length && (x.cook||[]).length?' · ':''}${(x.cook||[]).length?'خاصك تحضر: '+x.cook.join('، '):''}</div>` : ''}
     <div class="row" style="gap:6px;margin-top:8px">
       <button class="btn sm pri grow" data-a="logMeal" data-id="${m.id}" data-m="1">سجلها</button>
       <button class="btn sm" data-a="openMeal" data-id="${m.id}">التفاصيل</button>
@@ -323,15 +323,17 @@ function sheetPantryResults(){
   const scored = MEALS.map(m=>{
     const need = m.items.map(([id])=>id);
     const have = need.filter(id=>sel.has(id)).length;
-    const missing = need.filter(id=>!sel.has(id)).map(id=>FOODS[id].n);
+    const missing = need.filter(id=>!sel.has(id) && (FOODS[id].cat||'') !== 'dish').map(id=>FOODS[id].n);
+    const cook = need.filter(id=>!sel.has(id) && (FOODS[id].cat||'') === 'dish').map(id=>FOODS[id].n);
     const mm = mealMacros(m);
     const pFit = Math.min(mm.p, remP) / Math.max(remP, 1);
     const kFit = 1 - Math.min(1, Math.abs(remK - mm.kcal) / Math.max(remK, 600));
-    return { m, mm, missing, have, score: have*10 - missing.length*6 + pFit*6 + kFit*3 };
+    const missAll = missing.length + cook.length;
+    return { m, mm, missing, cook, have, score: have*10 - missAll*6 + pFit*6 + kFit*3 };
   }).filter(x=>x.have >= Math.max(2, Math.ceil(x.m.items.length*0.6)));
 
-  const ready = scored.filter(x=>x.missing.length === 0).sort((a,b)=>b.score-a.score).slice(0,5);
-  const close = scored.filter(x=>x.missing.length === 1).sort((a,b)=>b.score-a.score).slice(0,4);
+  const ready = scored.filter(x=>(x.missing.length + (x.cook||[]).length) === 0).sort((a,b)=>b.score-a.score).slice(0,5);
+  const close = scored.filter(x=>(x.missing.length + x.cook.length) === 1).sort((a,b)=>b.score-a.score).slice(0,4);
 
   const head = `<div class="small muted" style="margin-bottom:10px">باقي ليك ${L(Math.round(remK))} كالوري و${L(Math.round(remP)+'غ')} بروتين.</div>`;
 

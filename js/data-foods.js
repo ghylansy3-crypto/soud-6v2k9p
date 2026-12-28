@@ -20,7 +20,7 @@ const FOODS = {
   beans:      { n:'لوبيا مطبوخة', en:'White beans', cat:'carb', kcal:139, p:9.7, c:25, f:0.5, src:'USDA' },
   lentils:    { n:'عدس مطبوخ', en:'Lentils', cat:'carb', kcal:116, p:9, c:20, f:0.4, src:'USDA' },
   chickpeas:  { n:'حمص مطبوخ', en:'Chickpeas', cat:'carb', kcal:164, p:8.9, c:27, f:2.6, src:'USDA' },
-  fava:       { n:'فول مدمس', en:'Fava beans', cat:'carb', kcal:110, p:7.6, c:19, f:0.4, src:'USDA' },
+  fava:       { n:'فول مدمس', en:'Fava beans', cat:'dish', kcal:110, p:7.6, c:19, f:0.4, src:'USDA' },
   couscous:   { n:'كسكس مطبوخ', en:'Couscous', cat:'carb', kcal:112, p:3.8, c:23, f:0.2, src:'USDA' },
   rice:       { n:'أرز مطبوخ', en:'Rice', cat:'carb', kcal:130, p:2.7, c:28, f:0.3, src:'USDA' },
   bread:      { n:'خبز مغربي', en:'Khobz', cat:'carb', kcal:275, p:9.1, c:55.7, f:1.2, piece:80, pieceN:'رغيف صغير', src:'USDA' },
