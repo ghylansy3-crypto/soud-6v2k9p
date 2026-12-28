@@ -58,7 +58,7 @@ function viewToday(){
     <div class="streak">
       <span class="flame">${st.run>0?'🔥':'<i class="dot"></i>'}</span>
       <div><span class="n">${arabicNum(st.run)}</span> <span class="small muted">نهار متتالي</span>
-        <div class="l">${st.paused?'نهار مقيّد — الستريك محفوظ. رجع اليوم.':'الأسبوع: '+arabicNum(ws)+' · أحسن ستريك: '+arabicNum(d.best.streak||0)}</div>
+        <div class="l">${st.paused?'نهار مقيّد — الستريك محفوظ. رجع اليوم.':'ستريك الأسبوع: '+(ws?arabicNum(ws):'ولا')+' · أحسن: '+(d.best.streak?arabicNum(d.best.streak):'ولا')}</div>
       </div>
       <div class="dots">${Array.from({length:7},(_,i)=>{ const kk = addDays(k, i-6); return `<i class="${dayDone(kk)?'on':''}"></i>`; }).join('')}</div>
     </div>
