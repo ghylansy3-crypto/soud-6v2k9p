@@ -124,7 +124,7 @@ html[data-theme="light"] .streak{background:#fff}
 .bar.over > i{background:linear-gradient(90deg,#ff6b6b,#ff9f43)}
 
 /* buttons */
-a.btn{text-decoration:none}
+a.btn{text-decoration:none;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border-radius:13px;
   background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600}
 .btn:active{transform:scale(.97)}
