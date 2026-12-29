@@ -7,8 +7,6 @@ import { nextSession } from './today.js';
 export const title = () => 'التمرين';
 export const sub = () => {
   const ns = nextSession();
-  const _y = addDays(today(), -1);
-  const _missed = diffDays(S.data.start, _y) >= 0 && !isOn(_y, 'workout') && (S.data.sessions || []).length > 0;
   return `الجلسة الجاية: ${ns.n} · ${S.data.sessions.length} جلسات مسجلة`;
 };
 
@@ -27,6 +25,8 @@ function sessionCard(p, isNext) {
 
 export function render() {
   const ns = nextSession();
+  const _y = addDays(today(), -1);
+  const _missed = diffDays(S.data.start, _y) >= 0 && !isOn(_y, 'workout') && (S.data.sessions || []).length > 0;
   const n = S.data.sessions.length;
   const vol = totalVolume();
   const prs = Object.keys(EX).map(id => ({ id, p: pr(id) })).filter(x => x.p).sort((a, b) => b.p.e1 - a.p.e1).slice(0, 5);
