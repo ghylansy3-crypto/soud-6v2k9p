@@ -273,6 +273,7 @@ const cheapest = (pool, fn) => pool.filter(id => FOODS[id]).sort((a, b) => fn(a)
 
 function buildAtLevel(basePlan, goals, level) {
   const pPool = (level === 0 ? POOL.cheapP : level === 1 ? POOL.midP : POOL.topP).filter(id => FOODS[id]);
+  const rich = level >= 2;
   const pSorted = pPool.slice().sort((a, b) => perP(a) - perP(b));
   const cSorted = POOL.carb.filter(id => FOODS[id]).slice().sort((a, b) => perKcal(a) - perKcal(b));
   const vSorted = POOL.veg.filter(id => FOODS[id]).slice().sort((a, b) => perKcal(a) - perKcal(b));
@@ -298,8 +299,10 @@ function buildAtLevel(basePlan, goals, level) {
     const used = macrosOf(items).kcal;
     const rest = Math.max(60, mK - used);
     items.push([carb, Math.max(20, Math.round((rest / FOODS[carb].kcal) * 100 / 5) * 5)]);
-    if (level === 2 && i === 0) items.push([POOL.fruit[0], 120]);
-    if (level === 2 && i === 2) items.push(['greek', 150]);
+    if (rich && i === 0) items.push([POOL.fruit[0], 120]);
+    if (rich && i === 2) items.push(['greek', 150]);
+    if (level >= 3 && i === 2) { items.push(['whey', 30]); items.push(['almonds', 20]); }
+    if (level >= 3 && i === 1) items.push([POOL.fruit[1] || 'orange', 130]);
     return { slot: m.slot, ic: m.ic, time: m.time, items: mergeItems(items) };
   });
   return meals;
@@ -318,7 +321,7 @@ function trimProtein(meals, targetP) {
 export function autoPlan(basePlan, goals, budgetDay) {
   const budget = Number(budgetDay) > 0 ? Number(budgetDay) : 1e9;
   let chosen = null, level = 0;
-  for (const lv of [2, 1, 0]) {
+  for (const lv of [3, 2, 1, 0]) {
     const meals = buildAtLevel(basePlan, goals, lv);
     if (!meals) continue;
     const cost = costOf(meals.flatMap(m => m.items));
@@ -338,7 +341,7 @@ export function autoPlan(basePlan, goals, budgetDay) {
     scaled = true;
   }
   const t = totals(meals.flatMap(m => m.items));
-  const tierName = scaled ? 'scaled' : chosen.level === 2 ? 'rich' : chosen.level === 1 ? 'base' : 'cheap';
+  const tierName = scaled ? 'scaled' : chosen.level >= 2 ? 'rich' : chosen.level === 1 ? 'base' : 'cheap';
   return {
     meals: meals.map(m => ({ ...m, cost: costOf(m.items) })),
     cost, kcal: t.kcal, p: t.p, tier: tierName, scaled,
