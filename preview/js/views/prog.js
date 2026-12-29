@@ -110,11 +110,11 @@ export function render() {
       <div class="grow"><h3>الوزن</h3><div class="sub">${last ? `آخر قياس ${fmtDate(last.d)}` : 'ما زال بلا قياس'}</div></div>
       <button class="btn btn-sm btn-soft" data-act="add-weight">${icon('plus')} سجل</button>
     </div>
-    ${last ? `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px">` : ''}
-      <b class="n" style="font-size:${last ? 'var(--t-4xl)' : 'var(--t-2xl)'};font-weight:700;letter-spacing:-.03em;line-height:1.1;color:${last ? 'var(--fg)' : 'var(--dim2)'}">${last ? fmt(last.kg, 1) : '—'}</b>
-      ${last ? '<span class="muted small">كغ</span>' : ''}
+    ${last ? `<div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px">
+      <b class="n" style="font-size:var(--t-4xl);font-weight:700;letter-spacing:-.03em;line-height:1.1">${fmt(last.kg, 1)}</b>
+      <span class="muted small">كغ</span>
       ${delta ? `<span class="chip ${delta > 0 ? 'ok' : 'bad'}">${delta > 0 ? '+' : ''}${fmt(delta, 1)} كغ</span>` : ''}
-    ${last ? '</div>' : ''}
+    </div>` : ''}
     ${chart()}
   </section>
 
