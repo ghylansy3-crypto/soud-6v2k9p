@@ -1,5 +1,5 @@
 /* صعود — التمرين */
-import { $, $$, icon, esc, fmt, haptic, toast, openSheet, burst, fmtDate, today, ring, fillRings } from '../core.js';
+import { $, $$, icon, esc, fmt, haptic, toast, openSheet, burst, fmtDate, today, addDays, diffDays, ring, fillRings } from '../core.js';
 import { S, logSession, lastSets, pr, sessionsOf, totalVolume, isOn, setCheck } from '../store.js';
 import { EX, PROGRAM, POSTURE, PROG_RULES, WARMUP, COOLDOWN, SESSION_NOTE } from '../data/workouts.js';
 import { nextSession } from './today.js';
@@ -7,6 +7,8 @@ import { nextSession } from './today.js';
 export const title = () => 'التمرين';
 export const sub = () => {
   const ns = nextSession();
+  const _y = addDays(today(), -1);
+  const _missed = diffDays(S.data.start, _y) >= 0 && !isOn(_y, 'workout') && (S.data.sessions || []).length > 0;
   return `الجلسة الجاية: ${ns.n} · ${S.data.sessions.length} جلسات مسجلة`;
 };
 
@@ -36,6 +38,7 @@ export function render() {
       <div class="ico">${icon('dumbbell')}</div>
       <div class="grow"><h3>الجلسة الجاية</h3><div class="sub">${esc(SESSION_NOTE[ns.id])}</div></div>
     </div>
+    ${_missed ? `<div class="chip acc" style="margin-bottom:10px">${icon('refresh')} عوضنا أمس، بلا زيادة فالوزن</div>` : ''}
     <div style="display:flex;align-items:center;gap:14px">
       <div class="grow">
         <div style="font-size:var(--t-xl);font-weight:700;letter-spacing:-.01em">${esc(ns.n)}</div>

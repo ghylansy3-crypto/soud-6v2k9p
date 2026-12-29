@@ -42,6 +42,10 @@ export function render() {
   const y = addDays(t, -1);
   const missedY = diffDays(S.data.start, y) >= 0 && score(y) === 0 && !isMinDay(y) && !isOn(y, 'workout');
   const nextLabel = (`${ns.id} · ${ns.slot || ns.sub || ''}`).replace(/ · $/, '');
+  const missedWorkout = diffDays(S.data.start, y) >= 0 && !isOn(y, 'workout') && (S.data.sessions || []).length > 0;
+  let enGap = 0;
+  for (let i = 1; i <= 6; i++) { if (enDone(addDays(t, -i))) break; enGap++; }
+  const enShort = enGap >= 3;
 
   const focus = done
     ? { act: 'go-prog', ic: 'chart', label: 'شوف التقدم ديالك' }
@@ -98,12 +102,12 @@ export function render() {
       <span class="chip ${loopN === 3 ? 'acc' : ''}">${loopN}/3</span>
     </div>
     ${[
-      { id: 'workout', ic: 'dumbbell', t: 'تمرين اليوم', s: `جلسة ${ns.id} · ${ns.time}`, on: isOn(t, 'workout') },
+      { id: 'workout', ic: 'dumbbell', t: 'تمرين اليوم', s: missedWorkout ? `جلسة ${ns.id} · عوضنا أمس، بلا زيادة` : `جلسة ${ns.id} · ${ns.time}`, on: isOn(t, 'workout'), hot: missedWorkout },
       { id: 'food', ic: 'bowl', t: 'وجبة اليوم', s: `سجل ماكلة وحدة على الأقل`, on: isOn(t, 'food') },
-      { id: 'en', ic: 'globe', t: '5 دقايق إنجليزية', s: 'سؤال اليوم و 3 عبارات', on: enD },
+      { id: 'en', ic: 'globe', t: enShort ? '3 دقايق إنجليزية' : '5 دقايق إنجليزية', s: enShort ? 'غبتي شي نهار؟ 3 عبارات برك و كافي' : 'سؤال اليوم و 3 عبارات', on: enD, hot: enShort },
     ].map(r => `<div class="loop-row ${r.on ? 'on' : ''}">
       <span class="loop-ic">${icon(r.ic)}</span>
-      <span class="grow"><b>${r.t}</b><span>${r.s}</span></span>
+      <span class="grow"><b>${r.t}</b><span${r.hot && !r.on ? ' style="color:var(--acc)"' : ''}>${r.s}</span></span>
       <button class="btn btn-sm ${r.on ? 'btn-soft' : 'btn-primary'}" data-loop="${r.id}">${r.on ? icon('check') + ' كمل' : 'دار'}</button>
     </div>`).join('')}
     ${loopN === 3
