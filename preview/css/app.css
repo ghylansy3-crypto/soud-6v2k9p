@@ -317,7 +317,7 @@ html[data-theme="light"] body[data-sec="chat"]{--sec:#0f766e;--sec-2:#0d6259;--s
 .hero-note{font-size:var(--t-sm);color:var(--dim);margin-top:6px;line-height:1.55}
 .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:2px}
 .week-strip div{border-radius:10px;padding:7px 0 6px;text-align:center;background:var(--s2);border:1px solid var(--line);transition:transform .2s var(--e)}
-.week-strip div span{display:block;font-size:var(--t-2xs);color:var(--dim2)}
+.week-strip div span{display:block;font-size:calc(var(--t-2xs) - .5px);color:var(--dim2);white-space:nowrap;letter-spacing:-.02em}
 .week-strip div b{display:block;font-size:var(--t-sm);font-weight:600;margin-top:1px;font-variant-numeric:tabular-nums}
 .week-strip div.on{background:var(--sec-soft);border-color:var(--sec-line);color:var(--sec)}
 .week-strip div.on span{color:var(--sec)}
