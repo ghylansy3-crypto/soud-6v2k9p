@@ -283,7 +283,7 @@ function buildAtLevel(basePlan, goals, level) {
   const shares = [0.25, 0.38, 0.15, 0.22];
   const protIdx = [0, 1 % pSorted.length, 2 % pSorted.length, 0];
   const carbIdx = [0, 1 % cSorted.length, 0, 1 % cSorted.length];
-  const vegIdx = [0, 1 % vSorted.length, 2 % vSorted.length, 0];
+  const vegIdx = [0, 1 % vSorted.length, 2 % vSorted.length, 3 % vSorted.length];
 
   const meals = basePlan.map((m, i) => {
     const prot = pSorted[protIdx[i]];

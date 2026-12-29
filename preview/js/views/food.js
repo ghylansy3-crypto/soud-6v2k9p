@@ -105,8 +105,9 @@ export function render() {
     <div class="btn-row" style="margin-top:10px">
       <button class="btn btn-sm btn-soft" id="pantryBtn">${icon('check')} شنو عندك فدار</button>
       <button class="btn btn-sm btn-soft" id="priceBtn">${icon('edit')} بدل الأثمنة</button>
-      <span class="tiny muted" style="align-self:center">${MARKET.length} مكون · عندك ${ownedCount()}</span>
+      <span class="tiny muted" style="align-self:center">${MARKET.length} مكون · ${ownedCount() ? 'عندك ' + ownedCount() : 'ما عندك حتى واحد'}</span>
       ${mp.over > 0 ? `<span style="color:var(--dim2)">أرخص خطة ممكنة (سردين/عدس + أرز/مكرونة) كتوصل لـ${fmtMAD(floorCost(S.data.goals).total)} فاليوم</span>` : ''}
+      ${mp.budget - mp.cost > mp.cost * 0.25 ? `<span style="color:var(--dim2)">${fmt(g.kcal)} سعرة ما كتحتاجش أكثر من ${fmtMAD(mp.cost)} فاليوم. اللي زايد (${fmtMAD(mp.budget - mp.cost)}) يمكن يتصرف فـويت بروتين، ولا فوجبة برا الدار، ولا يبقى فالجات</span>` : ''}
     </div>
   </section>
 
