@@ -68,6 +68,12 @@ export const FOODS = {
   tagine_ch:  { n:'طاجين دجاج', en:'Chicken tagine', cat:'dish', kcal:130, p:12, c:5, f:7, src:'تقدير', note:'تقدير: دجاج + بصلة + زيت. إلا كان الزيت بزاف، زيد 30-40 كالوري لكل معلقة.' },
   tagine_bf:  { n:'طاجين لحم', en:'Beef tagine', cat:'dish', kcal:180, p:15, c:5, f:11, src:'تقدير' },
   shakshuka:  { n:'شكشوكة', en:'Shakshuka', cat:'dish', kcal:120, p:6.5, c:5, f:8.5, src:'حساب' },
+  turkey:     { n:'صدر ديك رومي مطبوخ', en:'Turkey breast', cat:'protein', kcal:135, p:29, c:0, f:1.6, src:'USDA' },
+  lamb:       { n:'لحم غنمي مطبوخ', en:'Lamb', cat:'protein', kcal:258, p:25, c:0, f:16.5, src:'USDA' },
+  mackerel:   { n:'ماكريل مطبوخ', en:'Mackerel', cat:'protein', kcal:205, p:19, c:0, f:13.9, src:'USDA' },
+  pasta:      { n:'مكرونة مطبوخة', en:'Pasta', cat:'carb', kcal:158, p:5.8, c:30.9, f:0.9, src:'USDA' },
+  peanuts:    { n:'كاوكاو', en:'Peanuts', cat:'fat', kcal:567, p:25.8, c:16.1, f:49.2, src:'USDA' },
+  apple:      { n:'تفاح', en:'Apple', cat:'fruit', kcal:52, p:0.3, c:13.8, f:0.2, piece:180, pieceN:'حبة', src:'USDA' },
   couscous_d: { n:'كسكس بالخضر', en:'Couscous with veg', cat:'dish', kcal:130, p:4.5, c:22, f:3.2, src:'حساب' }
 };
 /* ---------- خطة النهار: 4 وجبات كتوصل للهدف ---------- */

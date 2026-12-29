@@ -1,0 +1,212 @@
+/* صعود — الفلوس: أثمنة مغربية + خطة على قد الميزانية
+   الأثمنة بالدرهم لكل كيلو من الماكلة كيف ما هي فالجدول (مطبوخة إلا كانت مطبوخة).
+   VERIFIED = ثمنا تحققنا منه من مصدر مغربي (تحت كل واحد المصدر).
+   الباقي تقدير ديالنا، و مكتوب بالصراحة فالتطبيق. المستعمل يقدر يبدل الأثمنة من الإعدادات. */
+
+import { FOODS, macrosOf } from './foods.js';
+import { MARKET_BY_ID, marketPerKg } from './market.js';
+
+export const PRICE_NOTE = {
+  sardine: '18 د/كغ (هبة بريس، سوق الدار البيضاء، مارس 2025)',
+  egg: '1.50 د/حبة (نفس المصدر)',
+  potato: '5 د/كغ (نفس المصدر)',
+  onion: '6 د/كغ (نفس المصدر)',
+  tomato: '10 د/كغ (نفس المصدر)',
+  chicken: 'صدر دجاج ~45 د/كغ تقدير (الدجاج كامل 24-25 د/كغ، العلم، شتنبر 2025)',
+};
+
+/* درهم لكل كيلوغرام */
+export const PRICE = {
+  egg: 30, egg_fried: 30,
+  chicken: 45, chicken_thigh: 30, sardine: 18, tuna_w: 62, tuna_o: 70,
+  beef: 85, kefta: 85, hake: 45, whey: 400,
+  beans: 12, lentils: 12, chickpeas: 14, fava: 10, couscous: 12, rice: 6,
+  bread: 15, baguette: 25, msemen: 28, baghrir: 21, harcha: 28,
+  potato: 5, oats: 20,
+  tomato: 10, onion: 6, pepper: 12, carrot: 6, zucchini: 7, salad: 8,
+  milk: 10, yogurt: 28, greek: 47, cheese: 88,
+  almonds: 120, olive_oil: 90, butter: 80, honey: 100, sugar: 8,
+  banana: 12, orange: 8, dates: 60,
+  tea: 3, water: 0,
+  harira: 14, tagine_ch: 45, tagine_bf: 70, shakshuka: 25, couscous_d: 18,
+};
+
+export const VERIFIED = new Set(['sardine', 'egg', 'potato', 'onion', 'tomato']);
+
+let OVERRIDES = {};
+export function setPriceOverrides(o) { OVERRIDES = o || {}; }
+
+export function priceOf(id) {
+  const ov = OVERRIDES[id];
+  if (ov != null && +ov > 0) {
+    const m = MARKET_BY_ID[id];
+    if (m && m.g) return +ov / (m.g / 1000);
+    return +ov;
+  }
+  const mk = marketPerKg(id);
+  if (mk) return mk;
+  return PRICE[id] == null ? 15 : PRICE[id];
+}
+export const costOf = items => items.reduce((s, [id, g]) => s + (g / 1000) * priceOf(id), 0);
+
+/* ---------- بدائل رخيصة: نفس البروتين تقريباً، ثمن أقل ---------- */
+const CHEAP_SWAP = {
+  chicken: [['sardine', 127]],        // 31غ بروتين
+  chicken_thigh: [['sardine', 106]],
+  beef: [['chicken_thigh', 154]],
+  kefta: [['chicken_thigh', 154]],
+  hake: [['sardine', 93]],
+  tuna_w: [['sardine', 104]],
+  tuna_o: [['sardine', 122]],
+  greek: [['egg', 123]],              // 15.5غ بروتين
+  whey: [['egg', 178]],
+  almonds: [['egg', 60]],             // دهون و بروتين رخيص
+  dates: [['banana', 60]],
+  tagine_ch: [['chicken', 220]],
+  tagine_bf: [['chicken_thigh', 220]],
+  kefta_: [],
+};
+
+/* ---------- خطة غنية: بروتين أحسن و فواكه زيادة ---------- */
+const RICH_SWAP = {
+  chicken: [['beef', 70], ['chicken', 40]],
+  hake: [['sardine', 130]],
+  egg: [['egg', 50], ['greek', 60]],
+};
+
+const carbIds = new Set(['rice', 'potato', 'bread', 'couscous', 'oats', 'baguette', 'msemen', 'harcha', 'baghrir', 'pasta']);
+
+function mergeItems(items) {
+  const m = new Map();
+  for (const [id, g] of items) m.set(id, (m.get(id) || 0) + g);
+  return [...m].map(([id, g]) => [id, Math.max(5, Math.round(g / 5) * 5)]);
+}
+
+function swapItems(items, table) {
+  const out = [];
+  for (const [id, g] of items) {
+    const rep = table[id];
+    if (rep && rep.length) out.push(...rep.map(([nid, ng]) => [nid, ng]));
+    else out.push([id, g]);
+  }
+  return mergeItems(out);
+}
+
+function totals(items) {
+  const m = macrosOf(items);
+  return { kcal: Math.round(m.kcal), p: Math.round(m.p) };
+}
+
+/* كيوازن الكاربوهيدرات باش السعرات يرجعو للهدف */
+function balance(meals, targetKcal) {
+  let cur = meals;
+  for (let i = 0; i < 3; i++) {
+    const kcal = totals(cur.flatMap(m => m.items)).kcal;
+    if (!kcal) break;
+    const k = targetKcal / kcal;
+    if (Math.abs(1 - k) < 0.04) break;
+    const kk = Math.max(0.45, Math.min(1.7, k));
+    cur = cur.map(m => ({
+      ...m,
+      items: m.items.map(([id, g]) => [id, carbIds.has(id) ? Math.max(20, Math.round((g * kk) / 5) * 5) : g]),
+    }));
+  }
+  return cur;
+}
+
+/* كيمنع تكرار نفس البروتين فجوج وجبات (سردين فالفطور و العشا...) */
+function rotateProteins(meals) {
+  const seen = new Set();
+  const alt = [['egg', 2.46], ['lentils', 2.78], ['milk', 3.0], ['chicken_thigh', 0.87]];
+  return meals.map(m => ({
+    ...m,
+    items: m.items.map(([id, g]) => {
+      const isProt = ['sardine', 'chicken', 'chicken_thigh', 'beef', 'hake', 'egg', 'lentils', 'mackerel', 'turkey', 'tuna_w'].includes(id);
+      if (!isProt) return [id, g];
+      if (!seen.has(id)) { seen.add(id); return [id, g]; }
+      const next = alt.find(([a]) => !seen.has(a));
+      if (!next) return [id, g];
+      seen.add(next[0]);
+      return [next[0], Math.round((g * next[1]) / 5) * 5];
+    }),
+  }));
+}
+
+/* أرخص خطة ممكنة (تقريب): أرخص بروتين + أرخص كارب */
+export function floorCost(goals) {
+  const protIds = ['sardine', 'lentils', 'chicken_thigh', 'egg', 'milk', 'tuna_w', 'hake', 'chicken', 'mackerel', 'turkey', 'beef'];
+  const carbIds2 = ['pasta', 'rice', 'bread', 'potato', 'oats', 'couscous'];
+  const bestP = protIds
+    .filter(id => FOODS[id])
+    .map(id => ({ id, perG: priceOf(id) / (FOODS[id].p * 10) }))
+    .sort((a, b) => a.perG - b.perG)[0];
+  const bestC = carbIds2
+    .filter(id => FOODS[id])
+    .map(id => ({ id, perKcal: priceOf(id) / (FOODS[id].kcal * 10) }))
+    .sort((a, b) => a.perKcal - b.perKcal)[0];
+  const pNeed = goals.p, kNeed = goals.kcal;
+  const pCost = pNeed * bestP.perG;
+  const pKcal = pNeed * 4;
+  const cCost = Math.max(0, kNeed - pKcal) * bestC.perKcal;
+  return { total: pCost + cCost + 6, prot: bestP.id, carb: bestC.id };
+}
+
+/**
+ * planFor(budgetDay, basePlan, targetKcal)
+ * كيرجع خطة كتناسب الميزانية اليومية.
+ * tier: 'rich' | 'base' | 'cheap' | 'scaled'
+ */
+export function planFor(budgetDay, basePlan, targetKcal = 2400) {
+  const base = basePlan.map(m => ({ slot: m.slot, ic: m.ic, time: m.time, items: m.items.map(x => [...x]) }));
+  const baseCost = costOf(base.flatMap(m => m.items));
+  const budget = Number(budgetDay) > 0 ? Number(budgetDay) : baseCost;
+
+  let tier = 'base';
+  let meals = base;
+
+  if (budget >= baseCost * 1.25) {
+    tier = 'rich';
+    meals = base.map(m => ({ ...m, items: swapItems(m.items, RICH_SWAP) }));
+  } else if (budget < baseCost) {
+    tier = 'cheap';
+    meals = base.map(m => ({ ...m, items: swapItems(m.items, CHEAP_SWAP) }));
+    meals = rotateProteins(meals);
+  }
+
+  meals = balance(meals, targetKcal);
+
+  let cost = costOf(meals.flatMap(m => m.items));
+  let scaled = false;
+
+  // مازال غالي؟ نقص الكمية بشوية (ماشي أقل من 75%)
+  if (cost > budget * 1.02) {
+    const k = Math.max(0.75, budget / cost);
+    meals = meals.map(m => ({
+      ...m,
+      items: m.items.map(([id, g]) => [id, Math.max(15, Math.round((g * k) / 5) * 5)]),
+    }));
+    cost = costOf(meals.flatMap(m => m.items));
+    scaled = true;
+    tier = 'scaled';
+  }
+
+  const t = totals(meals.flatMap(m => m.items));
+  return {
+    meals: meals.map(m => ({ ...m, cost: costOf(m.items) })),
+    cost, kcal: t.kcal, p: t.p, tier, scaled,
+    baseCost, budget,
+    over: Math.max(0, cost - budget),
+  };
+}
+
+export const TIER_LABEL = {
+  rich: 'خطة غنية',
+  base: 'خطة عادية',
+  cheap: 'خطة مقتصدة',
+  scaled: 'كمية متناقصة',
+};
+
+export const fmtMAD = n => {
+  const v = Math.round(n * 10) / 10;
+  return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + ' د';
+};

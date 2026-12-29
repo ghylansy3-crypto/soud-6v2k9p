@@ -1,7 +1,9 @@
 /* صعود — الماكلة */
-import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, today, animateNum } from '../core.js';
+import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, closeSheet, today, animateNum } from '../core.js';
 import { S, addFood, removeFood, foodTotals, isOn, setCheck } from '../store.js';
 import { FOODS, PLAN, ALTS, CATS, SRC, macrosOf, planTotals } from '../data/foods.js';
+import { planFor, costOf, fmtMAD, priceOf, VERIFIED, PRICE_NOTE, TIER_LABEL, setPriceOverrides, floorCost } from '../data/money.js';
+import { MARKET, MARKET_SRC, CATS_MARKET, MARKET_BY_ID } from '../data/market.js';
 
 export const title = () => 'الماكلة';
 export const sub = () => {
@@ -10,6 +12,16 @@ export const sub = () => {
 };
 
 const SLOT_KEY = m => m.slot;
+
+/* ---------- الفلوس ---------- */
+function money() {
+  const st = S.data.settings.money || (S.data.settings.money = {});
+  if (st.mode !== 'month') st.mode = 'day';
+  if (!(st.day > 0)) st.day = 60;
+  return st;
+}
+const budgetDay = () => { const st = money(); return Math.max(0, st.mode === 'month' ? st.day / 30 : st.day); };
+const budgetMonth = () => { const st = money(); return st.mode === 'month' ? st.day : st.day * 30; };
 
 function mealMacros(m) { return macrosOf(m.items); }
 
@@ -30,12 +42,14 @@ function logMeal(m, mult = 1) {
 }
 
 export function render() {
+  setPriceOverrides(S.data.settings.prices);
   const t = today();
   const tot = foodTotals(t), g = S.data.goals;
   const left = { kcal: Math.max(0, g.kcal - tot.kcal), p: Math.max(0, g.p - tot.p) };
   const pct = Math.min(1, tot.kcal / g.kcal);
   const logged = S.data.food[t] || [];
-  const plan = planTotals();
+  const mp = planFor(budgetDay(), PLAN, S.data.goals.kcal);
+  const plan = { kcal: mp.kcal, p: mp.p };
 
   return `
   <section class="card hero stagger">
@@ -60,6 +74,34 @@ export function render() {
     </div>
   </section>
 
+  <section class="card stagger money">
+    <div class="card-h">
+      <div class="ico">${icon('coin')}</div>
+      <div class="grow"><h3>الفلوس</h3><div class="sub">${TIER_LABEL[mp.tier]} · ${fmtMAD(mp.cost)} فاليوم</div></div>
+      <div class="seg" style="width:130px">
+        <button data-mmode="day" class="${money().mode === 'day' ? 'on' : ''}">يومي</button>
+        <button data-mmode="month" class="${money().mode === 'month' ? 'on' : ''}">شهري</button>
+      </div>
+    </div>
+    <div class="money-hero">
+      <b class="n">${fmtMAD(mp.budget)}</b><span>فاليوم للماكلة</span>
+      <em>${mp.cost <= mp.budget ? 'داخل فالميزانية' : 'فوق الميزانية'}</em>
+    </div>
+    <input class="money-range" id="moneyRange" type="range"
+      min="${money().mode === 'month' ? 600 : 20}" max="${money().mode === 'month' ? 4500 : 150}"
+      step="${money().mode === 'month' ? 50 : 5}" value="${Math.round(money().day)}">
+    <div class="money-foot">
+      <span>الشهر: <b class="n">${fmtMAD(budgetMonth())}</b></span>
+      <span>الخطة: <b class="n">${fmtMAD(mp.cost * 30)}</b> فالشهر</span>
+      <span>${mp.cost <= mp.budget ? 'باقي ' + fmtMAD(mp.budget - mp.cost) + ' فاليوم' : 'ناقص ' + fmtMAD(mp.over) + ' فاليوم'}</span>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-sm btn-soft" id="priceBtn">${icon('edit')} بدل الأثمنة</button>
+      <span class="tiny muted" style="align-self:center">${MARKET.length} مكون مغربي</span>
+      ${mp.over > 0 ? `<span style="color:var(--dim2)">أرخص خطة ممكنة (سردين/عدس + أرز/مكرونة) كتوصل لـ${fmtMAD(floorCost(S.data.goals).total)} فاليوم</span>` : ''}
+    </div>
+  </section>
+
   <div class="btn-row stagger" style="margin-bottom:12px">
     <button class="btn btn-primary" id="addFoodBtn">${icon('plus')} زيد ماكلة</button>
     <button class="btn" id="planInfoBtn">${icon('info')} الخطة</button>
@@ -68,15 +110,15 @@ export function render() {
   <section class="card stagger">
     <div class="card-h">
       <div class="ico">${icon('bowl')}</div>
-      <div class="grow"><h3>خطة النهار</h3><div class="sub">${fmt(plan.kcal)} سعرة · ${fmt(plan.p)} غ بروتين · ${PLAN.length} وجبات</div></div>
+      <div class="grow"><h3>خطة النهار</h3><div class="sub">${fmt(plan.kcal)} سعرة · ${fmt(plan.p)} غ بروتين · ${mp.meals.length} وجبات</div></div>
     </div>
-    ${PLAN.map((m, i) => {
+    ${mp.meals.map((m, i) => {
       const mm = mealMacros(m);
       return `<div class="meal-card">
         <div class="mh">
           <span class="slot">${esc(m.slot)}</span>
           <span class="nm">${m.time}</span>
-          <span class="tiny muted n">${mm.kcal} سعرة · ${fmt(mm.p)}غ</span>
+          <span class="tiny muted n">${mm.kcal} سعرة · ${fmt(mm.p)}غ · <b style="color:var(--sec)">${fmtMAD(m.cost)}</b></span>
         </div>
         <ul>${m.items.map(([id, gr]) => {
           const F = FOODS[id]; if (!F) return '';
@@ -122,7 +164,7 @@ export function mount(root) {
   if (rn) animateNum(rn, Math.round(Math.min(1, foodTotals(today()).kcal / S.data.goals.kcal) * 100), { suffix: '%' });
 
   $$('[data-log]', root).forEach(b => b.addEventListener('click', () => {
-    logMeal(PLAN[+b.dataset.log]);
+    logMeal(planFor(budgetDay(), PLAN, S.data.goals.kcal).meals[+b.dataset.log]);
     location.hash = '#/food'; renderRefresh();
   }));
   $$('[data-alt]', root).forEach(b => b.addEventListener('click', () => altSheet(+b.dataset.alt)));
@@ -134,6 +176,21 @@ export function mount(root) {
     (S.data.food[today()] || []).forEach(f => removeFood(f.id, today()));
     toast('تنقى النهار'); renderRefresh();
   });
+  const rg = $('#moneyRange', root);
+  if (rg) {
+    const paint = () => rg.style.setProperty('--fill', ((rg.value - rg.min) / (rg.max - rg.min) * 100) + '%');
+    paint();
+    rg.addEventListener('input', paint);
+    rg.addEventListener('change', () => { money().day = +rg.value; S.save(); renderRefresh(); });
+  }
+  $$('[data-mmode]', root).forEach(b => b.addEventListener('click', () => {
+    const st = money(); const mode = b.dataset.mmode;
+    if (mode === st.mode) return;
+    st.day = mode === 'month' ? Math.max(450, Math.round(st.day * 30 / 50) * 50) : Math.max(15, Math.round(st.day / 30 / 5) * 5);
+    st.mode = mode; S.save(); renderRefresh();
+  }));
+  const pb = $('#priceBtn', root);
+  if (pb) pb.addEventListener('click', priceSheet);
   $('#addFoodBtn', root).addEventListener('click', () => foodPicker());
   $('#planInfoBtn', root).addEventListener('click', () => planSheet());
 }
@@ -173,6 +230,44 @@ function altSheet(i) {
       document.querySelector('#sheet .sheet-head .icon-btn').click();
       renderRefresh();
     }));
+  });
+}
+
+function priceSheet() {
+  const ov = S.data.settings.prices || (S.data.settings.prices = {});
+  const rows = CATS_MARKET.map(cat => {
+    const items = MARKET.filter(m => m.cat === cat);
+    return `<div class="tiny muted" style="margin:14px 0 6px;font-weight:600">${esc(cat)}</div>
+      ${items.map(m => {
+        const val = ov[m.id] != null ? ov[m.id] : m.mad;
+        const srcName = MARKET_SRC[m.src].n;
+        return `<div class="price-row">
+          <span class="grow"><span class="t">${esc(m.n)}</span>
+            <span class="s">${esc(m.unit)} · ${srcName}${m.note ? ' · ' + esc(m.note) : ''}</span></span>
+          <input class="price-in n" type="number" inputmode="decimal" step="0.1" min="0"
+            data-pid="${m.id}" value="${val}">
+        </div>`;
+      }).join('')}`;
+  }).join('');
+  openSheet('أثمنة السوق', `
+    <p class="small muted" style="margin-bottom:10px">هادو الأثمنة اللي كيتحسب بيها البروغرام. بدل أي واحد على قد اللي كتشري بيه فسوقك، و الحساب كيتبدل دغيا.</p>
+    ${rows}
+    <div class="divider"></div>
+    <button class="btn btn-sm block" id="priceReset">${icon('refresh')} رجع الأثمنة الأصلية</button>
+    <p class="tiny muted" style="margin-top:10px">المصدر: Numbeo — أثمنة السوبرماركي فالمغرب (تحديث 28 دجنبر 2026) · سردين: هبة بريس (مارس 2025). الباقي تقدير.</p>
+  `, (body) => {
+    body.querySelectorAll('[data-pid]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const v = +inp.value;
+        if (!(v > 0)) return;
+        ov[inp.dataset.pid] = v;
+        S.save(); renderRefresh();
+      });
+    });
+    const rs = body.querySelector('#priceReset');
+    if (rs) rs.addEventListener('click', () => {
+      S.data.settings.prices = {}; S.save(); closeSheet(); renderRefresh();
+    });
   });
 }
 
