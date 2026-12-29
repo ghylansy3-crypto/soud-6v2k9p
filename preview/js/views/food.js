@@ -257,7 +257,7 @@ function pantrySheet() {
         if (st[id]) delete st[id]; else st[id] = true;
         btn.classList.toggle('on', !!st[id]);
         btn.setAttribute('aria-pressed', st[id] ? 'true' : 'false');
-        S.save();
+        S.save(); renderRefresh();
       });
     });
   });
