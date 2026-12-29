@@ -67,7 +67,6 @@ export function render() {
   <section class="card hero stagger">
     <div class="hero-top">
       <div class="grow">
-        <div class="eyebrow">${dn ? `النهار <span class="n">${dn}</span> من <span class="n">90</span>` : 'البداية'}</div>
         <div class="greet">${greet()}${S.data.profile.name ? '، ' + esc(S.data.profile.name) : ''}</div>
         <div class="hero-note">${done
           ? 'نهار كامل. هادي وحدة من الأيام اللي كتصنع الفرق.'
