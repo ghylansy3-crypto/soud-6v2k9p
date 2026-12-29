@@ -388,7 +388,7 @@ html[data-theme="light"] body[data-sec="chat"]{--sec:#0f766e;--sec-2:#0d6259;--s
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(251,113,133,.45)}70%{box-shadow:0 0 0 16px rgba(251,113,133,0)}100%{box-shadow:0 0 0 0 rgba(251,113,133,0)}}
 .rec-wrap{display:grid;justify-items:center;gap:8px;padding:6px 0 2px}
 
-.chat-log{display:grid;gap:10px;padding-bottom:8px}
+.chat-log{display:grid;gap:10px;padding-bottom:8px;min-height:38dvh;align-content:start}
 .bubble{max-width:86%;padding:10px 13px;border-radius:16px;font-size:var(--t-sm);line-height:1.55;white-space:pre-wrap;word-break:break-word}
 .bubble.me{justify-self:start;background:linear-gradient(135deg,var(--sec),var(--sec-2));color:#0d1a17;border-bottom-right-radius:5px;font-weight:500}
 .bubble.bot{justify-self:end;background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:5px}
