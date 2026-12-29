@@ -253,7 +253,10 @@ export const TIER_LABEL = {
 
 export const fmtMAD = n => {
   const v = Math.round(n * 10) / 10;
-  return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + ' د';
+  const s = Number.isInteger(v) ? String(v) : v.toFixed(1);
+  const [i, d] = s.split('.');
+  const ii = i.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (d ? ii + '.' + d : ii) + ' د';
 };
 
 /* ---------- المحرك: كيبني الخطة من القاعدة كاملة على قد الميزانية ---------- */

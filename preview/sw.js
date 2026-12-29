@@ -1,8 +1,9 @@
-const V = 'soud-v2.3.0';
+const V = 'soud-v4.2.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/core.js', 'js/store.js',
   'js/data/foods.js', 'js/data/workouts.js', 'js/data/english.js',
+  'js/data/market.js', 'js/data/money.js',
   'js/views/today.js', 'js/views/train.js', 'js/views/food.js',
   'js/views/prog.js', 'js/views/en.js', 'js/views/chat.js',
   'fonts/plex-arabic-400.woff2', 'fonts/plex-arabic-500.woff2', 'fonts/plex-arabic-600.woff2', 'fonts/plex-arabic-700.woff2',
