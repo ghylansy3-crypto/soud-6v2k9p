@@ -445,3 +445,11 @@ input.money-range::-moz-range-thumb{width:20px;height:20px;border:3px solid var(
 .price-row .s{display:block;font-size:var(--t-2xs);color:var(--dim2);line-height:1.4}
 .price-in{width:74px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--line);
   color:var(--fg);text-align:center;font-size:var(--t-sm);padding:0 6px;direction:ltr}
+
+.pantry-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pantry-row .t{display:block;font-size:var(--t-sm);font-weight:500}
+.pantry-row .s{display:block;font-size:var(--t-2xs);color:var(--dim2)}
+.switch{width:46px;height:28px;border-radius:14px;background:var(--s3);border:1px solid var(--line);position:relative;flex:0 0 auto;transition:background .2s,border-color .2s}
+.switch i{position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:var(--dim);transition:transform .22s var(--e-spring),background .2s}
+.switch.on{background:var(--sec-soft);border-color:var(--sec-line)}
+.switch.on i{background:var(--sec);transform:translateX(-18px)}

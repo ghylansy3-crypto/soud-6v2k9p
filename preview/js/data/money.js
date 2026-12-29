@@ -34,9 +34,14 @@ export const PRICE = {
 export const VERIFIED = new Set(['sardine', 'egg', 'potato', 'onion', 'tomato']);
 
 let OVERRIDES = {};
+let PANTRY = {};
 export function setPriceOverrides(o) { OVERRIDES = o || {}; }
+export function setPantry(o) { PANTRY = o || {}; }
+export const isOwned = id => !!PANTRY[id];
+export const ownedCount = () => Object.keys(PANTRY).filter(k => PANTRY[k]).length;
 
 export function priceOf(id) {
+  if (PANTRY[id]) return 0;
   const ov = OVERRIDES[id];
   if (ov != null && +ov > 0) {
     const m = MARKET_BY_ID[id];
@@ -114,6 +119,42 @@ function balance(meals, targetKcal) {
   return cur;
 }
 
+const ROLE = {
+  protein: ['chicken', 'chicken_thigh', 'chicken_whole', 'turkey', 'beef', 'kefta', 'liver', 'sardine', 'mackerel', 'hake', 'plaice', 'tuna_w', 'tuna_o', 'sardine_can', 'egg', 'lentils', 'chickpeas', 'beans', 'fava', 'greek', 'whey'],
+  carb: ['rice', 'pasta', 'couscous', 'oats', 'potato', 'sweet_potato', 'bread', 'baguette', 'flour', 'semolina', 'chickpeas_can', 'beans_can'],
+  veg: ['tomato', 'onion', 'carrot', 'zucchini', 'pepper', 'eggplant', 'pumpkin', 'green_beans', 'salad', 'turnip', 'tomato_paste'],
+  fat: ['olive_oil', 'sunflower_oil', 'butter', 'almonds', 'peanuts', 'walnuts', 'avocado', 'honey'],
+};
+const roleOf = id => Object.keys(ROLE).find(r => ROLE[r].includes(id));
+
+/* كيبدل المكونات اللي عندو فدار بلاصة اللي ما عندوش */
+function preferOwned(meals) {
+  const owned = Object.keys(PANTRY).filter(k => PANTRY[k]);
+  if (!owned.length) return meals;
+  return meals.map(m => ({
+    ...m,
+    items: m.items.map(([id, g]) => {
+      if (PANTRY[id]) return [id, g];
+      const role = roleOf(id);
+      if (!role) return [id, g];
+      const cand = ROLE[role].filter(c => PANTRY[c] && FOODS[c]);
+      if (!cand.length) return [id, g];
+      const src = FOODS[id];
+      // اختيار اللي كيقرب فالمعطيات
+      let best = cand[0], bestScore = Infinity;
+      for (const c of cand) {
+        const f = FOODS[c];
+        const sc = Math.abs((f.p + 0.1) / (src.p + 0.1) - 1) + Math.abs((f.kcal + 1) / (src.kcal + 1) - 1);
+        if (sc < bestScore) { bestScore = sc; best = c; }
+      }
+      const f = FOODS[best];
+      const ratio = role === 'protein' ? (src.p || 1) / (f.p || 1) : (src.kcal || 1) / (f.kcal || 1);
+      const ng = Math.max(10, Math.round((g * ratio) / 5) * 5);
+      return [best, ng];
+    }),
+  }));
+}
+
 /* كيمنع تكرار نفس البروتين فجوج وجبات (سردين فالفطور و العشا...) */
 function rotateProteins(meals) {
   const seen = new Set();
@@ -173,6 +214,7 @@ export function planFor(budgetDay, basePlan, targetKcal = 2400) {
     meals = rotateProteins(meals);
   }
 
+  meals = preferOwned(meals);
   meals = balance(meals, targetKcal);
 
   let cost = costOf(meals.flatMap(m => m.items));

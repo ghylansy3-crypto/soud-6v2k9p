@@ -2,7 +2,7 @@
 import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, closeSheet, today, animateNum } from '../core.js';
 import { S, addFood, removeFood, foodTotals, isOn, setCheck } from '../store.js';
 import { FOODS, PLAN, ALTS, CATS, SRC, macrosOf, planTotals } from '../data/foods.js';
-import { planFor, costOf, fmtMAD, priceOf, VERIFIED, PRICE_NOTE, TIER_LABEL, setPriceOverrides, floorCost } from '../data/money.js';
+import { planFor, costOf, fmtMAD, priceOf, VERIFIED, PRICE_NOTE, TIER_LABEL, setPriceOverrides, floorCost, setPantry, ownedCount } from '../data/money.js';
 import { MARKET, MARKET_SRC, CATS_MARKET, MARKET_BY_ID } from '../data/market.js';
 
 export const title = () => 'الماكلة';
@@ -43,6 +43,7 @@ function logMeal(m, mult = 1) {
 
 export function render() {
   setPriceOverrides(S.data.settings.prices);
+  setPantry(S.data.settings.pantry);
   const t = today();
   const tot = foodTotals(t), g = S.data.goals;
   const left = { kcal: Math.max(0, g.kcal - tot.kcal), p: Math.max(0, g.p - tot.p) };
@@ -96,8 +97,9 @@ export function render() {
       <span>${mp.cost <= mp.budget ? 'باقي ' + fmtMAD(mp.budget - mp.cost) + ' فاليوم' : 'ناقص ' + fmtMAD(mp.over) + ' فاليوم'}</span>
     </div>
     <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-sm btn-soft" id="pantryBtn">${icon('check')} شنو عندك فدار</button>
       <button class="btn btn-sm btn-soft" id="priceBtn">${icon('edit')} بدل الأثمنة</button>
-      <span class="tiny muted" style="align-self:center">${MARKET.length} مكون مغربي</span>
+      <span class="tiny muted" style="align-self:center">${MARKET.length} مكون · عندك ${ownedCount()}</span>
       ${mp.over > 0 ? `<span style="color:var(--dim2)">أرخص خطة ممكنة (سردين/عدس + أرز/مكرونة) كتوصل لـ${fmtMAD(floorCost(S.data.goals).total)} فاليوم</span>` : ''}
     </div>
   </section>
@@ -189,6 +191,8 @@ export function mount(root) {
     st.day = mode === 'month' ? Math.max(450, Math.round(st.day * 30 / 50) * 50) : Math.max(15, Math.round(st.day / 30 / 5) * 5);
     st.mode = mode; S.save(); renderRefresh();
   }));
+  const pb2 = $('#pantryBtn', root);
+  if (pb2) pb2.addEventListener('click', () => { pantrySheet(); });
   const pb = $('#priceBtn', root);
   if (pb) pb.addEventListener('click', priceSheet);
   $('#addFoodBtn', root).addEventListener('click', () => foodPicker());
@@ -230,6 +234,32 @@ function altSheet(i) {
       document.querySelector('#sheet .sheet-head .icon-btn').click();
       renderRefresh();
     }));
+  });
+}
+
+function pantrySheet() {
+  const st = S.data.settings.pantry || (S.data.settings.pantry = {});
+  const rows = CATS_MARKET.map(cat => {
+    const items = MARKET.filter(m => m.cat === cat);
+    return `<div class="tiny muted" style="margin:14px 0 6px;font-weight:600">${esc(cat)}</div>
+      ${items.map(m => `<div class="pantry-row">
+        <span class="grow"><span class="t">${esc(m.n)}</span><span class="s">${esc(m.unit)} · ${m.mad} د</span></span>
+        <button class="switch ${st[m.id] ? 'on' : ''}" data-pantry="${m.id}" aria-pressed="${st[m.id] ? 'true' : 'false'}"><i></i></button>
+      </div>`).join('')}`;
+  }).join('');
+  openSheet('شنو عندك فدار', `
+    <p class="small muted" style="margin-bottom:8px">علم على اللي عندك فدار. داكشي كيتحسب بثمن 0، و الخطة كتفضلو على اللي خاصك تشريه.</p>
+    ${rows}
+  `, (body) => {
+    body.querySelectorAll('[data-pantry]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.pantry;
+        if (st[id]) delete st[id]; else st[id] = true;
+        btn.classList.toggle('on', !!st[id]);
+        btn.setAttribute('aria-pressed', st[id] ? 'true' : 'false');
+        S.save();
+      });
+    });
   });
 }
 
