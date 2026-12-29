@@ -2,7 +2,7 @@
 import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, closeSheet, today, animateNum } from '../core.js';
 import { S, addFood, removeFood, foodTotals, isOn, setCheck } from '../store.js';
 import { FOODS, PLAN, ALTS, CATS, SRC, macrosOf, planTotals } from '../data/foods.js';
-import { planFor, costOf, fmtMAD, priceOf, VERIFIED, PRICE_NOTE, TIER_LABEL, setPriceOverrides, floorCost, setPantry, ownedCount } from '../data/money.js';
+import { planFor, autoPlan, costOf, fmtMAD, priceOf, VERIFIED, PRICE_NOTE, TIER_LABEL, setPriceOverrides, floorCost, setPantry, ownedCount } from '../data/money.js';
 import { MARKET, MARKET_SRC, CATS_MARKET, MARKET_BY_ID } from '../data/market.js';
 
 export const title = () => 'الماكلة';
@@ -21,6 +21,12 @@ function money() {
   return st;
 }
 const budgetDay = () => { const st = money(); return Math.max(0, st.mode === 'month' ? st.day / 30 : st.day); };
+function currentPlan() {
+  const g = S.data.goals;
+  const auto = autoPlan(PLAN, g, budgetDay());
+  return auto || planFor(budgetDay(), PLAN, g.kcal);
+}
+
 const budgetMonth = () => { const st = money(); return st.mode === 'month' ? st.day : st.day * 30; };
 
 function mealMacros(m) { return macrosOf(m.items); }
@@ -49,7 +55,7 @@ export function render() {
   const left = { kcal: Math.max(0, g.kcal - tot.kcal), p: Math.max(0, g.p - tot.p) };
   const pct = Math.min(1, tot.kcal / g.kcal);
   const logged = S.data.food[t] || [];
-  const mp = planFor(budgetDay(), PLAN, S.data.goals.kcal);
+  const mp = currentPlan();
   const plan = { kcal: mp.kcal, p: mp.p };
 
   return `
@@ -112,7 +118,7 @@ export function render() {
   <section class="card stagger">
     <div class="card-h">
       <div class="ico">${icon('bowl')}</div>
-      <div class="grow"><h3>خطة النهار</h3><div class="sub">${fmt(plan.kcal)} سعرة · ${fmt(plan.p)} غ بروتين · ${mp.meals.length} وجبات</div></div>
+      <div class="grow"><h3>خطة النهار</h3><div class="sub">${fmt(plan.kcal)} سعرة · ${fmt(plan.p)} غ بروتين · ${mp.meals.length} وجبات${Math.abs(plan.kcal - g.kcal) >= 40 ? ` · <b style="color:var(--sec)">${plan.kcal > g.kcal ?  : }${plan.kcal - g.kcal} سعرة على الهدف</b>` : ""}</div></div>
     </div>
     ${mp.meals.map((m, i) => {
       const mm = mealMacros(m);
@@ -166,7 +172,7 @@ export function mount(root) {
   if (rn) animateNum(rn, Math.round(Math.min(1, foodTotals(today()).kcal / S.data.goals.kcal) * 100), { suffix: '%' });
 
   $$('[data-log]', root).forEach(b => b.addEventListener('click', () => {
-    logMeal(planFor(budgetDay(), PLAN, S.data.goals.kcal).meals[+b.dataset.log]);
+    logMeal(currentPlan().meals[+b.dataset.log]);
     location.hash = '#/food'; renderRefresh();
   }));
   $$('[data-alt]', root).forEach(b => b.addEventListener('click', () => altSheet(+b.dataset.alt)));
@@ -239,17 +245,21 @@ function altSheet(i) {
 
 function pantrySheet() {
   const st = S.data.settings.pantry || (S.data.settings.pantry = {});
-  const rows = CATS_MARKET.map(cat => {
+  const cats = CATS_MARKET.map((cat, i) => {
     const items = MARKET.filter(m => m.cat === cat);
-    return `<div class="tiny muted" style="margin:14px 0 6px;font-weight:600">${esc(cat)}</div>
-      ${items.map(m => `<div class="pantry-row">
+    const owned = items.filter(m => st[m.id]).length;
+    return `<details class="pcat" ${owned ? 'open' : ''}>
+      <summary>${esc(cat)} <span class="cnt">${owned ? owned + '/' : ''}${items.length}</span></summary>
+      ${items.map(m => `<div class="pantry-row" data-name="${esc(m.n)}">
         <span class="grow"><span class="t">${esc(m.n)}</span><span class="s">${esc(m.unit)} · ${m.mad} د</span></span>
         <button class="switch ${st[m.id] ? 'on' : ''}" data-pantry="${m.id}" aria-pressed="${st[m.id] ? 'true' : 'false'}"><i></i></button>
-      </div>`).join('')}`;
+      </div>`).join('')}
+    </details>`;
   }).join('');
   openSheet('شنو عندك فدار', `
-    <p class="small muted" style="margin-bottom:8px">علم على اللي عندك فدار. داكشي كيتحسب بثمن 0، و الخطة كتفضلو على اللي خاصك تشريه.</p>
-    ${rows}
+    <p class="small muted" style="margin-bottom:10px">علم على اللي عندك فدار. داكشي كيتحسب بثمن 0، و الخطة كتفضلو على اللي خاصك تشريه.</p>
+    <input class="search-in" id="pantrySearch" type="search" placeholder="قلب على مكون…">
+    <div id="pantryList">${cats}</div>
   `, (body) => {
     body.querySelectorAll('[data-pantry]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -259,6 +269,14 @@ function pantrySheet() {
         btn.setAttribute('aria-pressed', st[id] ? 'true' : 'false');
         S.save(); renderRefresh();
       });
+    });
+    const q = body.querySelector('#pantrySearch');
+    if (q) q.addEventListener('input', () => {
+      const v = q.value.trim();
+      body.querySelectorAll('.pantry-row').forEach(r => {
+        r.style.display = !v || r.dataset.name.includes(v) ? '' : 'none';
+      });
+      if (v) body.querySelectorAll('details.pcat').forEach(d => d.open = true);
     });
   });
 }

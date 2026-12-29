@@ -255,3 +255,78 @@ export const fmtMAD = n => {
   const v = Math.round(n * 10) / 10;
   return (Number.isInteger(v) ? String(v) : v.toFixed(1)) + ' د';
 };
+
+/* ---------- المحرك: كيبني الخطة من القاعدة كاملة على قد الميزانية ---------- */
+const POOL = {
+  cheapP: ['lentils', 'beans', 'chickpeas', 'egg', 'milk', 'sardine', 'liver', 'plaice', 'fava'],
+  midP: ['chicken_thigh', 'tuna_w', 'hake', 'mackerel', 'sardine', 'egg', 'greek'],
+  topP: ['chicken', 'turkey', 'beef', 'lamb', 'hake', 'mackerel'],
+  carb: ['rice', 'pasta', 'bread', 'potato', 'oats', 'couscous', 'sweet_potato', 'baguette'],
+  veg: ['carrot', 'tomato', 'onion', 'zucchini', 'pumpkin', 'green_beans', 'salad'],
+  fat: ['sunflower_oil', 'olive_oil', 'peanuts', 'almonds', 'walnuts', 'avocado'],
+  fruit: ['banana', 'orange', 'apple', 'grapes', 'melon', 'dates'],
+};
+
+const perP = id => (FOODS[id] && FOODS[id].p > 0 ? priceOf(id) / (FOODS[id].p * 10) : Infinity);
+const perKcal = id => (FOODS[id] && FOODS[id].kcal > 0 ? priceOf(id) / (FOODS[id].kcal * 10) : Infinity);
+const cheapest = (pool, fn) => pool.filter(id => FOODS[id]).sort((a, b) => fn(a) - fn(b))[0];
+
+function buildAtLevel(basePlan, goals, level) {
+  const pPool = level === 0 ? POOL.cheapP : level === 1 ? POOL.midP : POOL.topP;
+  const prot = cheapest(pPool, perP);
+  const carb = cheapest(POOL.carb, perKcal);
+  const veg = cheapest(POOL.veg, perKcal);
+  const fat = cheapest(POOL.fat, perKcal);
+  if (!prot || !carb) return null;
+
+  const shares = [0.25, 0.38, 0.15, 0.22];
+  const meals = basePlan.map((m, i) => {
+    const mP = goals.p * shares[i];
+    const mK = goals.kcal * shares[i];
+    const items = [];
+    const pg = Math.round((mP / FOODS[prot].p) * 100 / 5) * 5;
+    items.push([prot, Math.max(20, pg)]);
+    const vg = 100;
+    items.push([veg, vg]);
+    const fg = 10;
+    items.push([fat, fg]);
+    // الكارب كيكمل السعرات
+    const used = macrosOf(items).kcal;
+    const rest = Math.max(60, mK - used);
+    const cg = Math.round((rest / FOODS[carb].kcal) * 100 / 5) * 5;
+    items.push([carb, Math.max(20, cg)]);
+    if (level === 2 && i === 0) items.push([cheapest(POOL.fruit, perKcal), 120]);
+    if (level === 2 && i === 2) items.push(['greek', 150]);
+    return { slot: m.slot, ic: m.ic, time: m.time, items: mergeItems(items) };
+  });
+  return meals;
+}
+
+export function autoPlan(basePlan, goals, budgetDay) {
+  const budget = Number(budgetDay) > 0 ? Number(budgetDay) : 1e9;
+  let chosen = null, level = 0;
+  for (const lv of [2, 1, 0]) {
+    const meals = buildAtLevel(basePlan, goals, lv);
+    if (!meals) continue;
+    const cost = costOf(meals.flatMap(m => m.items));
+    if (cost <= budget) { chosen = { meals, cost, level: lv }; break; }
+    if (lv === 0) chosen = { meals, cost, level: 0 };
+  }
+  if (!chosen) return null;
+  let meals = balance(chosen.meals, goals.kcal);
+  let cost = costOf(meals.flatMap(m => m.items));
+  let scaled = false;
+  if (cost > budget * 1.02) {
+    const k = Math.max(0.7, budget / cost);
+    meals = meals.map(m => ({ ...m, items: m.items.map(([id, g]) => [id, Math.max(15, Math.round((g * k) / 5) * 5)]) }));
+    cost = costOf(meals.flatMap(m => m.items));
+    scaled = true;
+  }
+  const t = totals(meals.flatMap(m => m.items));
+  const tierName = scaled ? 'scaled' : chosen.level === 2 ? 'rich' : chosen.level === 1 ? 'base' : 'cheap';
+  return {
+    meals: meals.map(m => ({ ...m, cost: costOf(m.items) })),
+    cost, kcal: t.kcal, p: t.p, tier: tierName, scaled,
+    baseCost: cost, budget, over: Math.max(0, cost - budget),
+  };
+}
