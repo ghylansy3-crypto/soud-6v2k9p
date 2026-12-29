@@ -1,6 +1,6 @@
 /* صعود — قاعدة الماكلة
    كل القيم لكل 100 غ (ولا 100 مل للسوائل).
-   src: كود المصدر — USDA = USDA FoodData Central، MF = MyFoodData، VC = Voedingscentrum (هولندا)،
+   src: كود المصدر، USDA = USDA FoodData Central، MF = MyFoodData، VC = Voedingscentrum (هولندا)،
    CALC = محسوب من مكونات الطبق، EST = تقدير ديالنا (مكتوب بالصراحة).
    كل طبق مركّب (حريرة، طاجين...) كيتحسب من مكوناتو إلا كان CALC. */
 

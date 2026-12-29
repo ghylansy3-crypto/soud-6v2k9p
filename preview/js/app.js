@@ -198,7 +198,7 @@ function sourcesSheet() {
     <a class="row" href="https://aasm.org/advocacy/position-statements/adult-sleep-duration-health-advisory/" target="_blank" rel="noopener">
       <span class="grow"><span class="t">AASM · 7 سوايع نعاس</span></span><span class="chev">${icon('link')}</span></a>
     <a class="row" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/" target="_blank" rel="noopener">
-      <span class="grow"><span class="t">الخطوات والوفيات — 7,000 خطوة</span><span class="s">Lancet Public Health 2022</span></span><span class="chev">${icon('link')}</span></a>
+      <span class="grow"><span class="t">الخطوات والوفيات، 7,000 خطوة</span><span class="s">Lancet Public Health 2022</span></span><span class="chev">${icon('link')}</span></a>
   `);
 }
 

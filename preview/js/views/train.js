@@ -16,7 +16,7 @@ function sessionCard(p, isNext) {
       <span class="chip ${isNext ? 'acc' : ''}" style="height:22px">${p.id}</span>
       ${isNext ? '<span class="tiny" style="color:var(--sec);font-weight:600;margin-inline-start:auto">الجاية</span>' : ''}
     </div>
-    <div class="nm">${esc(p.n.split('—')[1] ? p.n.split('—')[1].trim() : p.n)}</div>
+    <div class="nm">${esc(p.n.split('·')[1] ? p.n.split('·')[1].trim() : p.n)}</div>
     <div class="mt">${esc(p.sub)}</div>
     <div class="mt" style="margin-top:auto;display:flex;gap:8px;align-items:center">
       ${icon('clock')}<span class="n">${esc(p.time)}</span></div>
