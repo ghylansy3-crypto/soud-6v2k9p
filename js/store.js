@@ -1,288 +1,285 @@
-/* صعود — الحالة والتخزين */
-'use strict';
+/* صعود — store: حالة + تخزين + حسابات */
+import { today, addDays, diffDays, dkey, weekStart, parseD, clamp } from './core.js';
 
-const DAY_MS = 86400000;
-const pad2 = n => String(n).padStart(2, '0');
+const KEY = 'soud.v2';
+const OLD = 'soud.v1';
 
-function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
-function parseKey(k){ const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); }
-function todayKey(){ return dateKey(new Date()); }
-function addDays(k, n){ const d = parseKey(k); d.setDate(d.getDate()+n); return dateKey(d); }
-function diffDays(a, b){ return Math.round((parseKey(b) - parseKey(a)) / DAY_MS); }
-function weekStart(k){ const d = parseKey(k); const wd = (d.getDay()+6)%7; d.setDate(d.getDate()-wd); return dateKey(d); }
-function fmtNum(n){ return (Math.round(n*10)/10).toString().replace('.0',''); }
-function L(t){ return '<span class="ltr">'+t+'</span>'; }
+export const CHECKS = [
+  { id: 'workout', t: 'التمرين', s: 'الجلسة كاملة، ولا 20 دقيقة على الأقل', ic: 'dumbbell' },
+  { id: 'food', t: 'الماكلة', s: 'وصلت 2,400 سعرة و 125 غ بروتين', ic: 'bowl' },
+  { id: 'water', t: 'الما', s: '2.5 لتر — 10 كيسان', ic: 'drop' },
+  { id: 'sleep', t: 'النعاس', s: '7 سوايع على الأقل', ic: 'bed' },
+  { id: 'steps', t: 'الخطوات', s: '8,000 خطوة', ic: 'steps' },
+];
 
 const DEF = () => ({
-  v: 1,
-  start: todayKey(),
-  goals: { kcal: 2400, protein: 125, water: 2, steps: 8000 },
+  v: 2,
+  start: today(),
+  profile: { name: 'أيسا', h: 178, w0: 61, age: 22, goalW: 67, sex: 'm' },
+  goals: { kcal: 2400, p: 125, water: 2.5, steps: 8000, sleep: 7 },
   checks: {},
+  sessions: [],
   weights: [],
   meas: [],
-  sessions: [],
   food: {},
   en: {},
   mistakes: [],
   chat: [],
-  settings: { theme:'dark', remindOn:false, remindAt:'20:30', geminiKey:'', model:'gemini-3.6-flash', lastNotif:'' },
+  settings: { theme: 'dark', remind: false, remindAt: '20:30', key: '', model: 'gemini-2.5-flash' },
   best: { streak: 0, week: 0 },
-  seen: { day1: false }
+  seen: {},
 });
 
-const Store = {
-  data: null,
-  load(){
-    try{
-      const raw = localStorage.getItem('soud.v1');
-      this.data = raw ? Object.assign(DEF(), JSON.parse(raw)) : DEF();
-      this.data.goals = Object.assign(DEF().goals, this.data.goals || {});
-      this.data.settings = Object.assign(DEF().settings, this.data.settings || {});
-      this.data.best = Object.assign(DEF().best, this.data.best || {});
-    }catch(e){ this.data = DEF(); }
+function migrate() {
+  try {
+    const raw = localStorage.getItem(OLD);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    const d = DEF();
+    d.start = o.start || d.start;
+    if (o.goals) d.goals = Object.assign(d.goals, o.goals);
+    if (o.checks) d.checks = o.checks;
+    if (o.weights) d.weights = o.weights.map(w => ({ d: w.d, kg: w.kg }));
+    if (o.sessions) d.sessions = o.sessions.map(s => ({ id: s.id || 's' + Date.now(), day: s.day, d: s.d, sets: s.sets || {}, done: true }));
+    if (o.food) d.food = o.food;
+    if (o.en) d.en = o.en;
+    if (o.mistakes) d.mistakes = o.mistakes.map((m, i) => ({ id: m.id || 'm' + i, t: m.t || m.text || '', fix: m.fix || '', d: m.d || today() }));
+    if (o.settings) d.settings = Object.assign(d.settings, { theme: o.settings.theme || 'dark', remind: o.settings.remindOn || false, remindAt: o.settings.remindAt || '20:30', key: o.settings.geminiKey || '' });
+    if (o.best) d.best = Object.assign(d.best, o.best);
+    if (o.profile) d.profile = Object.assign(d.profile, o.profile);
+    return d;
+  } catch (e) { return null; }
+}
+
+export const S = {
+  data: DEF(),
+  load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const o = JSON.parse(raw);
+        this.data = Object.assign(DEF(), o);
+        this.data.profile = Object.assign(DEF().profile, o.profile || {});
+        this.data.goals = Object.assign(DEF().goals, o.goals || {});
+        this.data.settings = Object.assign(DEF().settings, o.settings || {});
+        this.data.best = Object.assign(DEF().best, o.best || {});
+        this.data.seen = Object.assign(DEF().seen, o.seen || {});
+      } else {
+        const m = migrate();
+        this.data = m || DEF();
+        this.save();
+      }
+    } catch (e) { this.data = DEF(); }
     return this.data;
   },
-  save(){
-    try{ localStorage.setItem('soud.v1', JSON.stringify(this.data)); }
-    catch(e){ toast('ما قدرتش نسجل — الذاكرة عامرة'); }
+  save() {
+    try { localStorage.setItem(KEY, JSON.stringify(this.data)); }
+    catch (e) { console.warn('save failed', e); }
   },
-  reset(){ this.data = DEF(); this.save(); }
+  reset() { this.data = DEF(); this.save(); },
+  export() { return JSON.stringify(this.data, null, 1); },
+  import(txt) {
+    const o = JSON.parse(txt);
+    if (!o || typeof o !== 'object' || !o.start) throw new Error('ملف ماشي صالح');
+    this.data = Object.assign(DEF(), o);
+    this.save();
+  },
 };
 
-/* ---------- الأيام والستريك ---------- */
-const CHECKS = [
-  { id:'workout', t:'تمرين اليوم',   s:'الجلسة كاملة ولا 20 دقيقة حتى هي كتحسب' },
-  { id:'meals',   t:'4 وجبات',       s:'فطور، غدا، عشا، سناك' },
-  { id:'water',   t:'2 لتر ما',      s:'8 كيسان' },
-  { id:'sleep',   t:'نعاس 7 سوايع',  s:'قبل 01:00 إلا قدرت' },
-  { id:'steps',   t:'8000 خطوة',     s:'مشي 45 دقيقة' }
-];
+/* ---------- day helpers ---------- */
+export const day = k => (S.data.checks[k] = S.data.checks[k] || {});
+export const isOn = (k, id) => !!(S.data.checks[k] && S.data.checks[k][id]);
+export function setCheck(k, id, v) {
+  const d = day(k);
+  if (v) d[id] = true; else delete d[id];
+  S.save();
+}
+export function toggleCheck(k, id) {
+  const v = !isOn(k, id);
+  setCheck(k, id, v);
+  return v;
+}
+export const score = k => CHECKS.filter(c => isOn(k, c.id)).length;
+export const dayDone = k => score(k) >= 4;
 
-function checkCount(k){ const c = Store.data.checks[k]; if(!c) return 0; return CHECKS.filter(x=>c[x.id]).length; }
-function dayDone(k){ return checkCount(k) >= 3; }
+export function dayNumber() {
+  const any = Object.keys(S.data.checks || {}).length > 0 || (S.data.sessions || []).length > 0;
+  if (!any) return 0;
+  return clamp(diffDays(S.data.start, today()) + 1, 0, 90);
+}
+export function challengeDay(k) { return diffDays(S.data.start, k) + 1; }
 
-/* ستريك مسامح: نهار مقيّد = توقف مؤقت. جوج نهار متتاليين = رجوع للصفر. */
-function streakInfo(){
-  const d = Store.data, today = todayKey();
+/* forgiving streak: a single missed day pauses, two in a row resets */
+export function streak() {
+  const t = today();
   let run = 0, grace = 0, paused = false;
-  const total = diffDays(d.start, today) + 1;
-  for(let i = 0; i < total; i++){
-    const k = addDays(today, -i);
-    if(diffDays(d.start, k) < 0) break;
-    if(dayDone(k)){ run++; grace = 0; continue; }
-    if(i === 0){ continue; }              // اليوم مازال ما سالاش
+  for (let i = 0; i < 400; i++) {
+    const k = addDays(t, -i);
+    if (diffDays(S.data.start, k) < 0) break;
+    if (dayDone(k)) { run++; grace = 0; continue; }
+    if (i === 0) continue;
     grace++;
-    if(grace >= 2){ break; }              // جوج نهار متتاليين بلا شي = صفر
+    if (grace >= 2) break;
     paused = true;
   }
-  if(run > (d.best.streak||0)){ d.best.streak = run; Store.save(); }
-  return { run, paused, grace };
+  if (run > (S.data.best.streak || 0)) { S.data.best.streak = run; S.save(); }
+  return { run, paused };
 }
-
-/* ستريك أسبوعي: جلسة وحدة فالأسبوع كتحفظو */
-function weekStreak(){
-  const d = Store.data, today = todayKey();
-  const firstWeek = weekStart(d.start);
+export function weekStreak() {
+  const t = today();
   let run = 0, grace = 0;
-  let w = weekStart(today);
-  let guard = 0;
-  while(diffDays(firstWeek, w) >= 0 && guard++ < 60){
+  let w = weekStart(t);
+  for (let g = 0; g < 60; g++) {
     let any = false;
-    for(let i = 0; i < 7; i++){
+    for (let i = 0; i < 7; i++) {
       const k = addDays(w, i);
-      if(diffDays(d.start, k) < 0) continue;
-      if(diffDays(k, today) < 0 || k === today){
-        const c = d.checks[k];
-        if(c && c.workout){ any = true; break; }
-      }
+      if (diffDays(S.data.start, k) < 0) continue;
+      if (isOn(k, 'workout')) { any = true; break; }
     }
-    const isCurrent = w === weekStart(today);
-    if(any){ run++; grace = 0; }
-    else if(isCurrent){ /* الأسبوع مازال مفتوح */ }
-    else { grace++; if(grace >= 2) break; }
+    if (any) { run++; grace = 0; }
+    else if (w !== weekStart(t)) { grace++; if (grace >= 2) break; }
     w = addDays(w, -7);
+    if (diffDays(S.data.start, w) < 0) break;
   }
-  if(run > (d.best.week||0)){ d.best.week = run; Store.save(); }
+  if (run > (S.data.best.week || 0)) { S.data.best.week = run; S.save(); }
   return run;
 }
+export function weekStats() {
+  const t = today();
+  const w0 = weekStart(t);
+  let days = 0, sessions = 0, kcalSum = 0, kcalDays = 0;
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(w0, i);
+    if (diffDays(k, t) < 0) continue;
+    if (dayDone(k)) days++;
+    if (isOn(k, 'workout')) sessions++;
+    const tot = foodTotals(k);
+    if (tot.kcal > 0) { kcalSum += tot.kcal; kcalDays++; }
+  }
+  return { days, sessions, avgKcal: kcalDays ? Math.round(kcalSum / kcalDays) : 0 };
+}
 
-function dayNumber(){
-  const any = Object.keys(Store.data.checks).some(k=>checkCount(k) > 0);
-  if(!any) return 0;
-  return diffDays(Store.data.start, todayKey()) + 1;
+/* ---------- weight / measurements ---------- */
+export function addWeight(kg) {
+  const t = today();
+  const i = S.data.weights.findIndex(w => w.d === t);
+  const rec = { d: t, kg: Math.round(kg * 10) / 10 };
+  if (i >= 0) S.data.weights[i] = rec; else S.data.weights.push(rec);
+  S.data.weights.sort((a, b) => a.d < b.d ? -1 : 1);
+  S.save();
 }
-function challengeDay(k){ return diffDays(Store.data.start, k) + 1; }
+export const lastWeight = () => S.data.weights.length ? S.data.weights[S.data.weights.length - 1] : null;
+export function weightDelta() {
+  const w = S.data.weights;
+  if (w.length < 2) return 0;
+  return Math.round((w[w.length - 1].kg - w[0].kg) * 10) / 10;
+}
+export function addMeas(obj) {
+  const t = today();
+  const i = S.data.meas.findIndex(m => m.d === t);
+  const rec = Object.assign({ d: t }, obj);
+  if (i >= 0) S.data.meas[i] = rec; else S.data.meas.push(rec);
+  S.data.meas.sort((a, b) => a.d < b.d ? -1 : 1);
+  S.save();
+}
 
-/* ---------- التمرين ---------- */
-function nextProgram(){
-  const s = Store.data.sessions;
-  if(!s.length) return PROGRAM[0];
-  const last = s[s.length-1];
-  const idx = PROGRAM.findIndex(p=>p.id===last.day);
-  return PROGRAM[(idx+1) % PROGRAM.length];
+/* ---------- sessions ---------- */
+export function logSession(dayId, sets, note) {
+  const rec = { id: 's' + Date.now(), day: dayId, d: today(), sets: sets || {}, note: note || '', done: true };
+  S.data.sessions.push(rec);
+  setCheck(today(), 'workout', true);
+  S.save();
+  return rec;
 }
-function lastSessionOf(dayId){
-  const s = Store.data.sessions.filter(x=>x.day===dayId);
-  return s.length ? s[s.length-1] : null;
-}
-function lastSetsOf(exId){
-  const s = Store.data.sessions;
-  for(let i = s.length-1; i >= 0; i--){
-    const st = s[i].sets && s[i].sets[exId];
-    if(st && st.length) return st;
+export const sessionsOf = id => S.data.sessions.filter(s => s.day === id);
+export function lastSets(exId) {
+  for (let i = S.data.sessions.length - 1; i >= 0; i--) {
+    const st = S.data.sessions[i].sets && S.data.sessions[i].sets[exId];
+    if (st && st.length) return st;
   }
   return null;
 }
-function prOf(exId){
+export function pr(exId) {
   let best = null;
-  Store.data.sessions.forEach(s=>{
-    (s.sets && s.sets[exId] || []).forEach(set=>{
-      if(!set.w || !set.r) return;
-      const e1 = set.w * (1 + set.r/30);   // Epley
-      if(!best || e1 > best.e1) best = { e1, w:set.w, r:set.r, d:s.d };
+  S.data.sessions.forEach(s => {
+    ((s.sets && s.sets[exId]) || []).forEach(st => {
+      if (!st.w || !st.r) return;
+      const e1 = st.w * (1 + st.r / 30);
+      if (!best || e1 > best.e1) best = { e1, w: st.w, r: st.r, d: s.d };
     });
   });
   return best;
 }
-function suggest(exId, repsRange){
-  const last = lastSetsOf(exId);
-  if(!last){
-    const e = EX[exId] || {};
-    return { w: e.start || 0, r: parseInt(String(repsRange).split('-')[0]) || 10 };
-  }
-  const top = Math.max(...last.map(s=>s.r||0));
-  const w = last[0].w || 0;
-  const maxR = parseInt(String(repsRange).split('-')[1]) || 10;
-  const r = Math.min(top + 1, maxR);
-  return { w, r };
+export function totalVolume() {
+  let v = 0;
+  S.data.sessions.forEach(s => Object.values(s.sets || {}).forEach(arr => arr.forEach(st => { v += (st.w || 0) * (st.r || 0); })));
+  return Math.round(v);
 }
 
-/* ---------- الماكلة ---------- */
-function mealMacros(meal, mult){
-  mult = mult || 1;
-  let k = 0, p = 0, c = 0, f = 0;
-  meal.items.forEach(([id, g])=>{
-    const F = FOODS[id]; if(!F) return;
-    const x = (g*mult)/100;
-    k += F.kcal*x; p += F.p*x; c += F.c*x; f += F.f*x;
-  });
-  return { kcal:k, p, c, f };
+/* ---------- food ---------- */
+export function addFood(entry, k = today()) {
+  const list = (S.data.food[k] = S.data.food[k] || []);
+  list.push(Object.assign({ id: 'f' + Date.now() + Math.random().toString(36).slice(2, 5) }, entry));
+  S.save();
+  autoFoodCheck(k);
 }
-function foodTotals(k){
-  const list = Store.data.food[k] || [];
-  return list.reduce((a,x)=>({ kcal:a.kcal+x.kcal, p:a.p+x.p, c:a.c+x.c, f:a.f+x.f }), {kcal:0,p:0,c:0,f:0});
+export function removeFood(id, k = today()) {
+  const list = S.data.food[k] || [];
+  S.data.food[k] = list.filter(x => x.id !== id);
+  S.save();
 }
-function logMeal(mealId, mult){
-  const k = todayKey();
-  const meal = MEALS.find(m=>m.id===mealId); if(!meal) return;
-  const m = mealMacros(meal, mult);
-  (Store.data.food[k] = Store.data.food[k] || []).push({
-    id:'l'+Date.now(), n:meal.n + (mult!==1 ? ' ×'+fmtNum(mult) : ''),
-    kcal:m.kcal, p:m.p, c:m.c, f:m.f, slot:meal.slot
-  });
-  Store.save();
+export function foodTotals(k) {
+  return (S.data.food[k] || []).reduce((a, x) => ({
+    kcal: a.kcal + (x.kcal || 0), p: a.p + (x.p || 0), c: a.c + (x.c || 0), f: a.f + (x.f || 0)
+  }), { kcal: 0, p: 0, c: 0, f: 0 });
 }
-function logFood(foodId, grams){
-  const k = todayKey(), F = FOODS[foodId]; if(!F) return;
-  const x = grams/100;
-  (Store.data.food[k] = Store.data.food[k] || []).push({
-    id:'l'+Date.now(), n:F.n+' '+Math.round(grams)+'غ',
-    kcal:F.kcal*x, p:F.p*x, c:F.c*x, f:F.f*x
-  });
-  Store.save();
+export function autoFoodCheck(k) {
+  const t = foodTotals(k), g = S.data.goals;
+  setCheck(k, 'food', t.kcal >= g.kcal * 0.92 && t.p >= g.p * 0.95);
 }
 
-/* ---------- الإنجليزية ---------- */
-function enDay(){ const n = Math.min(Math.max(dayNumber(),1), 90); return n; }
-function enPhase(n){ return EN_PHASES.find(p=> n>=p.from && n<=p.to) || EN_PHASES[EN_PHASES.length-1]; }
-function enStreak(){
-  const d = Store.data, today = todayKey();
+/* ---------- english ---------- */
+export const enDone = k => !!(S.data.en[k] && S.data.en[k].done);
+export function markEn(k, mins) {
+  S.data.en[k] = { done: true, mins: mins || 15, ts: Date.now() };
+  S.save();
+}
+export function enStreak() {
+  const t = today();
   let run = 0, grace = 0;
-  for(let i = 0; i < 90; i++){
-    const k = addDays(today, -i);
-    if(diffDays(d.start, k) < 0) break;
-    if(d.en[k] && d.en[k].done){ run++; grace = 0; continue; }
-    if(i === 0) continue;
+  for (let i = 0; i < 90; i++) {
+    const k = addDays(t, -i);
+    if (diffDays(S.data.start, k) < 0) break;
+    if (enDone(k)) { run++; grace = 0; continue; }
+    if (i === 0) continue;
     grace++;
-    if(grace >= 2) break;
+    if (grace >= 2) break;
   }
   return run;
 }
 
-/* ---------- IndexedDB (صوت وتصاور) ---------- */
-const IDB = {
-  db: null,
-  open(){
-    return new Promise((res, rej)=>{
-      if(this.db) return res(this.db);
-      const r = indexedDB.open('soud-media', 1);
-      r.onupgradeneeded = () => {
-        const db = r.result;
-        if(!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath:'id' });
-      };
-      r.onsuccess = () => { this.db = r.result; res(this.db); };
-      r.onerror = () => rej(r.error);
-    });
-  },
-  async put(rec){
-    const db = await this.open();
-    return new Promise((res, rej)=>{
-      const tx = db.transaction('media','readwrite');
-      tx.objectStore('media').put(rec);
-      tx.oncomplete = () => res(rec.id);
-      tx.onerror = () => rej(tx.error);
-    });
-  },
-  async get(id){
-    const db = await this.open();
-    return new Promise((res, rej)=>{
-      const tx = db.transaction('media','readonly');
-      const q = tx.objectStore('media').get(id);
-      q.onsuccess = () => res(q.result || null);
-      q.onerror = () => rej(q.error);
-    });
-  },
-  async all(kind){
-    const db = await this.open();
-    return new Promise((res, rej)=>{
-      const tx = db.transaction('media','readonly');
-      const q = tx.objectStore('media').getAll();
-      q.onsuccess = () => res((q.result||[]).filter(x=>!kind || x.kind===kind));
-      q.onerror = () => rej(q.error);
-    });
-  },
-  async del(id){
-    const db = await this.open();
-    return new Promise((res, rej)=>{
-      const tx = db.transaction('media','readwrite');
-      tx.objectStore('media').delete(id);
-      tx.oncomplete = () => res();
-      tx.onerror = () => rej(tx.error);
-    });
-  }
-};
+/* ---------- mistakes / chat ---------- */
+export function addMistake(t, fix) {
+  S.data.mistakes.unshift({ id: 'm' + Date.now(), t: String(t || '').trim(), fix: String(fix || '').trim(), d: today() });
+  S.save();
+}
+export function delMistake(id) {
+  S.data.mistakes = S.data.mistakes.filter(m => m.id !== id);
+  S.save();
+}
+export function pushChat(role, text) {
+  S.data.chat.push({ role, text, ts: Date.now() });
+  if (S.data.chat.length > 200) S.data.chat = S.data.chat.slice(-200);
+  S.save();
+}
+export function clearChat() { S.data.chat = []; S.save(); }
 
-/* ---------- UI helpers ---------- */
-function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function $(sel, root){ return (root||document).querySelector(sel); }
-function $$(sel, root){ return Array.from((root||document).querySelectorAll(sel)); }
-function toast(msg){
-  const t = $('#toast'); if(!t) return;
-  t.textContent = msg; t.classList.add('on');
-  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('on'), 2400);
+/* ---------- theme ---------- */
+export function applyTheme() {
+  const pref = S.data.settings.theme || 'dark';
+  let t = pref;
+  if (pref === 'auto') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'light' ? '#f5f7fb' : '#0a0d13');
 }
-function openSheet(title, html, keepScroll){
-  const b = $('#sheetBody');
-  const st = keepScroll && b ? b.scrollTop : 0;
-  $('#sheetTitle').textContent = title;
-  b.innerHTML = html;
-  const w = $('#sheetWrap'); w.classList.add('open'); w.setAttribute('aria-hidden','false');
-  if(st) requestAnimationFrame(()=>{ b.scrollTop = st; });
-}
-function closeSheet(){
-  const w = $('#sheetWrap'); w.classList.remove('open'); w.setAttribute('aria-hidden','true');
-  $('#sheetBody').innerHTML = '';
-}
-function vibrate(ms){ if(navigator.vibrate) try{ navigator.vibrate(ms||12); }catch(e){} }
-function fmtTime(ts){ const d = new Date(ts); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
-function arabicNum(n){ return String(n).replace(/[0-9]/g, c=>'٠١٢٣٤٥٦٧٨٩'[+c]); }

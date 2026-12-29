@@ -1,8 +1,20 @@
 /* صعود — برنامج التمرين
-   برنامج 3 أيام (A/B/C) + راحة. الهدف: صدر ودراع، وتصحيح ميلان الكتف.
-   كل تمرين فيه: كيفاش يتدار، الأغلاط، ومتى تزيد الوزن. */
+   3 جلسات فالأسبوع (A/B/C) + راحة. الهدف: صدر ودراع، وتصحيح ميلان الكتف.
+   أساس البرنامج: ACSM Position Stand (2025) على وصفة التمرين للمبتدئين:
+   2-3 سيت لكل تمرين، 8-12 تكرار، 2-3 جلسات فالأسبوع لكل مجموعة عضلية، 48 ساعة راحة.
+   التصحيح: تمارين سحب/كتف خلفي (face pull, wall slide) — المراجعة المنهجية (2025) كتبين
+   أن تمارين التصحيح كتحسن الوضعية ولكن بلا فايدة كلينيكية مؤكدة، دونك زدناهم كجزء
+   من البرنامج ماشي كعلاج. */
 
-const EX = {
+export const WSOURCES = [
+  { n: 'ACSM Position Stand — Resistance Training Prescription (2025)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12965823/' },
+  { n: 'ACSM — Progression Models in Resistance Training (2009)', url: 'https://journals.lww.com/acsm-msse/Fulltext/2009/03000/Progression_Models_in_Resistance_Training_for.26.aspx' },
+  { n: 'Corrective exercise for upper crossed syndrome — systematic review (2025)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13326462/' },
+  { n: 'Comprehensive corrective exercise program RCT (Sci Rep 2020)', url: 'https://www.nature.com/articles/s41598-020-77571-4' },
+  { n: 'Scapular retraction vs pectoral stretching for forward shoulder', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5909007/' },
+];
+
+export const EX = {
   db_floor_press: {
     start:6,
     n:'ضغط الدمبل على الأرض', en:'DB floor press', mus:'صدر · ترايسبس',
@@ -181,7 +193,7 @@ const EX = {
   }
 };
 
-const PROGRAM = [
+export const PROGRAM = [
   { id:'A', n:'A — دفع', sub:'صدر · كتاف · ترايسبس', time:'45-55 دقيقة',
     ex:[
       { id:'db_floor_press', sets:4, reps:'6-10', rest:120 },
@@ -218,11 +230,12 @@ const PROGRAM = [
     ]}
 ];
 
-/* روتين التصحيح — كل نهار، 6 دقايق */
-const POSTURE = ['face_pull','wall_slide'];
+export const POSTURE = ['face_pull','wall_slide'];
 
 /* قواعد التقدم */
-const PROG_RULES = [
+
+
+export const PROG_RULES = [
   'القاعدة: ملي تدير كل السيتات فأعلى الريبس بتحكم، زيد الوزن فالمرة الجاية. الصدر والكتف 2 كغ، الرجل 2.5-5 كغ.',
   'إلا ما قدرتيش أدنى الريبس فالسيت الأول جوج مرات متتاليين: نقّص الوزن 10%.',
   'الراحة بين السيتات: 60-120 ثانية. ما تقلش على 45 ثانية فالتمارين الكبيرة.',
@@ -230,3 +243,23 @@ const PROG_RULES = [
   'كل أسبوع زيد مجموعة وحدة فتمرين واحد برك (ماشي فكلشي فنفس الوقت).',
   'بعد 6 أسابيع دير أسبوع خفيف: نفس التمارين، نص المجموعات.'
 ];
+/* ---------- تسخين وإحماء (5 دقايق) ---------- */
+export const WARMUP = [
+  { n: 'مشي فالمكان ولا درج', d: '90 ثانية — باش تسخن الجسم', ic: 'steps' },
+  { n: 'دوران الكتاف', d: '10 دورات لكل جهة، ببطء', ic: 'refresh' },
+  { n: 'دوران الحوض والركبة', d: '10 لكل جهة', ic: 'refresh' },
+  { n: 'سيت خفيف بلا وزن', d: '10 مرات — بلا ما تنزل بزاف', ic: 'dumbbell' },
+  { n: 'سيت تسخين بالوزن الخفيف', d: '12 مرة بـ50% من وزن الشغل فالتمرين الأول', ic: 'bolt' },
+];
+
+export const COOLDOWN = [
+  { n: 'تمدّد الصدر على الباب', d: '30 ثانية لكل جهة', ic: 'heart' },
+  { n: 'تمدّد الظهر العلوي', d: '30 ثانية', ic: 'heart' },
+  { n: 'تنفس 4-4-4', d: 'شهيق 4 ثواني، حبس 4، زفير 4 — 5 مرات', ic: 'smile' },
+];
+
+export const SESSION_NOTE = {
+  A: 'الدفع: الصدر والكتاف والترايسبس. هادي الجلسة اللي كتزيد فالصدر والدراع.',
+  B: 'السحب: الظهر والبايسبس + رجل خفيفة. هادي اللي كتصلح ميلان الكتف للقدام.',
+  C: 'كامل الجسم: كل حركة أساسية مرة فالأسبوع + البطن.',
+};

@@ -1,10 +1,18 @@
 /* صعود — قاعدة الماكلة
-   كل قيمة لكل 100 غ (ولا 100 مل للسوائل).
-   src: المصدر. "USDA" = USDA FoodData Central، "MyFoodData" = MyFoodData (مسمن، بيانات مستعمل)،
-   "Voedingscentrum" = المركز الهولندي للتغذية (حريرة)، "حساب" = محسوب من مكونات الطبق.
-   "تقدير" = ما لقيتش مصدر رسمي، القيمة تقديرية. */
+   كل القيم لكل 100 غ (ولا 100 مل للسوائل).
+   src: كود المصدر — USDA = USDA FoodData Central، MF = MyFoodData، VC = Voedingscentrum (هولندا)،
+   CALC = محسوب من مكونات الطبق، EST = تقدير ديالنا (مكتوب بالصراحة).
+   كل طبق مركّب (حريرة، طاجين...) كيتحسب من مكوناتو إلا كان CALC. */
 
-const FOODS = {
+export const SRC = {
+  USDA: { n: 'USDA FoodData Central', url: 'https://fdc.nal.usda.gov/' },
+  MF:   { n: 'MyFoodData', url: 'https://www.myfooddata.com/' },
+  VC:   { n: 'Voedingscentrum (هولندا)', url: 'https://www.voedingscentrum.nl/' },
+  CALC: { n: 'محسوب من مكونات الطبق', url: '' },
+  EST:  { n: 'تقدير — بلا مصدر رسمي', url: '' },
+};
+
+export const FOODS = {
   egg:        { n:'بيض مسلوق', en:'Boiled egg', cat:'protein', kcal:155, p:12.6, c:1.1, f:10.6, piece:50, pieceN:'حبة', src:'USDA' },
   egg_fried:  { n:'بيض مقلي', en:'Fried egg', cat:'protein', kcal:196, p:13.6, c:0.8, f:14.8, piece:46, pieceN:'حبة', src:'USDA' },
   chicken:    { n:'صدر دجاج مطبوخ', en:'Chicken breast', cat:'protein', kcal:165, p:31, c:0, f:3.6, src:'USDA' },
@@ -62,61 +70,73 @@ const FOODS = {
   shakshuka:  { n:'شكشوكة', en:'Shakshuka', cat:'dish', kcal:120, p:6.5, c:5, f:8.5, src:'حساب' },
   couscous_d: { n:'كسكس بالخضر', en:'Couscous with veg', cat:'dish', kcal:130, p:4.5, c:22, f:3.2, src:'حساب' }
 };
-
-/* أطباق جاهزة — المكونات بالغرام. الماكروز كتتحسب من FOODS. */
-const MEALS = [
-  { id:'m1', n:'فطور البيض الكلاسيكي', slot:'breakfast', why:'أسرع فطور بروتيني، 3 بيضات',
-    items:[['egg_fried',92],['bread',80],['tea',200]] },
-  { id:'m2', n:'مسمن بالعسل + حليب', slot:'breakfast', why:'كالوري عالي، مزيان نهار التمرين',
-    items:[['msemen',70],['honey',15],['milk',200]] },
-  { id:'m3', n:'حريرة + بيض', slot:'breakfast', why:'حريرة كتشبع وكتزيد البروتين',
-    items:[['harira',250],['bread',60],['egg',50]] },
-  { id:'m4', n:'طاجين دجاج + كسكس', slot:'lunch', why:'غدا كامل، بروتين مزيان',
-    items:[['tagine_ch',200],['couscous',150],['salad',80]] },
-  { id:'m5', n:'سردين مشوي + بطاطا', slot:'lunch', why:'أرخص بروتين وأحسن أوميغا 3',
-    items:[['sardine',120],['potato',200],['salad',100],['olive_oil',5]] },
-  { id:'m6', n:'لوبيا + خبز', slot:'lunch', why:'رخيص، ألياف، بروتين نباتي',
-    items:[['beans',250],['bread',60],['olive_oil',10]] },
-  { id:'m7', n:'تونة + خبز + طماطم', slot:'lunch', why:'بلا طياب، 10 دقايق',
-    items:[['tuna_w',100],['bread',80],['tomato',100],['olive_oil',5]] },
-  { id:'m8', n:'كسكس بالخضر + حمص', slot:'lunch', why:'غدا نباتي كامل',
-    items:[['couscous',200],['carrot',80],['zucchini',80],['chickpeas',80],['olive_oil',8]] },
-  { id:'m9', n:'شكشوكة + خبز', slot:'dinner', why:'عشا خفيف وسريع',
-    items:[['shakshuka',250],['bread',60]] },
-  { id:'m10', n:'دجاج مشوي + أرز', slot:'lunch', why:'أعلى بروتين فالقائمة (62غ)',
-    items:[['chicken',180],['rice',200],['salad',100]] },
-  { id:'m11', n:'زبادي يوناني + لوز + موز', slot:'snack', why:'سناك 24غ بروتين بلا طياب',
-    items:[['greek',170],['almonds',25],['banana',120]] },
-  { id:'m12', n:'شوفان بالحليب والموز', slot:'breakfast', why:'فطور كيشبع حتى الغدا',
-    items:[['oats',60],['milk',200],['banana',100],['almonds',15]] },
-  { id:'m13', n:'ساندويتش تونة', slot:'lunch', why:'للخروج، كيدار فـ5 دقايق',
-    items:[['tuna_w',100],['bread',80],['tomato',50],['salad',30],['olive_oil',5]] },
-  { id:'m14', n:'كفتة + خبز + سلطة', slot:'lunch', why:'46غ بروتين، الطبق المغربي رقم 1',
-    items:[['kefta',150],['bread',60],['salad',100]] },
-  { id:'m15', n:'عدس + خبز', slot:'dinner', why:'عشا رخيص كيشبع',
-    items:[['lentils',300],['bread',60],['olive_oil',10]] },
-  { id:'m16', n:'حوت أبيض + بطاطا + جزر', slot:'dinner', why:'خفيف على المعدة، بروتين نقي',
-    items:[['hake',200],['potato',200],['carrot',80],['olive_oil',10]] },
-  { id:'m17', n:'بروتين شيك + حليب + موز', slot:'snack', why:'32غ بروتين من غير ما تشبع',
-    items:[['whey',30],['milk',250],['banana',100]] },
-  { id:'m18', n:'بيض مسلوق + جبن + خبز', slot:'breakfast', why:'فطور بارد، كيتدار بالليل',
-    items:[['egg',100],['cheese',34],['bread',60],['tea',200]] },
-  { id:'m19', n:'فول مدمس + خبز', slot:'breakfast', why:'فطور مغربي كلاسيكي بالبروتين',
-    items:[['fava',250],['bread',60],['olive_oil',10],['tomato',50]] },
-  { id:'m20', n:'زبادي يوناني بالعسل واللوز', slot:'dinner', why:'عشا خفيف إلا فات النهار بالكالوري',
-    items:[['greek',200],['honey',10],['almonds',20]] },
-  { id:'m21', n:'دجاج + خبز + سلطة (بلا طياب)', slot:'lunch', why:'إلا بقا دجاج مشوي من البارح',
-    items:[['chicken',150],['bread',60],['salad',100],['olive_oil',5]] },
-  { id:'m22', n:'حريرة + تونة + خبز', slot:'dinner', why:'عشا سريع فـ10 دقايق',
-    items:[['harira',250],['tuna_w',80],['bread',40]] }
+/* ---------- خطة النهار: 4 وجبات كتوصل للهدف ---------- */
+/* كل وحدة: [مفتاح الماكلة, غرام]. المجموع كيتحسب أوتوماتيك من FOODS. */
+export const PLAN = [
+  { slot: 'فطور', ic: 'coffee', time: '9:30', items: [
+    ['oats', 60], ['milk', 200], ['banana', 120], ['egg', 50], ['honey', 10]
+  ]},
+  { slot: 'غدا', ic: 'bowl', time: '14:00', items: [
+    ['chicken', 100], ['rice', 300], ['salad', 100], ['bread', 100], ['olive_oil', 10]
+  ]},
+  { slot: 'سناك', ic: 'apple', time: '18:00', items: [
+    ['greek', 150], ['almonds', 35], ['dates', 24]
+  ]},
+  { slot: 'عشا', ic: 'bowl', time: '22:00', items: [
+    ['hake', 130], ['potato', 250], ['carrot', 80], ['olive_oil', 10], ['bread', 40]
+  ]},
 ];
 
-const PANTRY_CATS = [
-  { id:'protein', n:'بروتين' },
-  { id:'carb',    n:'نشويات' },
-  { id:'dairy',   n:'حليب وجبن' },
-  { id:'veg',     n:'خضر' },
-  { id:'fat',     n:'دهون وحلو' },
-  { id:'fruit',   n:'فواكه' },
-  { id:'dish',    n:'أطباق واجدة' }
+/* بدائل لكل وجبة — نفس البلاصة، ماكروز قريبة */
+export const ALTS = {
+  'فطور': [
+    { n: 'فطور البيض الكلاسيكي', items: [['egg_fried', 92], ['bread', 80], ['tea', 200], ['greek', 100]] },
+    { n: 'مسمن بالعسل + حليب', items: [['msemen', 70], ['honey', 15], ['milk', 250], ['egg', 50]] },
+    { n: 'حريرة + بيض + خبز', items: [['harira', 250], ['egg', 100], ['bread', 60]] },
+  ],
+  'غدا': [
+    { n: 'طاجين دجاج + كسكس', items: [['tagine_ch', 220], ['couscous', 200], ['salad', 100]] },
+    { n: 'سردين مشوي + بطاطا', items: [['sardine', 130], ['potato', 250], ['salad', 100], ['bread', 60], ['olive_oil', 8]] },
+    { n: 'كفتة + خبز + سلطة', items: [['kefta', 160], ['bread', 80], ['salad', 100], ['rice', 150]] },
+  ],
+  'سناك': [
+    { n: 'بروتين شيك + موز', items: [['whey', 30], ['milk', 250], ['banana', 100]] },
+    { n: 'بيض مسلوق + خبز', items: [['egg', 100], ['bread', 50], ['tomato', 100]] },
+    { n: 'زبادي + لوز + عسل', items: [['yogurt', 170], ['almonds', 30], ['honey', 12]] },
+  ],
+  'عشا': [
+    { n: 'دجاج مشوي + أرز', items: [['chicken', 140], ['rice', 180], ['salad', 100], ['olive_oil', 8]] },
+    { n: 'عدس + خبز + بيض', items: [['lentils', 250], ['bread', 60], ['egg', 50], ['olive_oil', 10]] },
+    { n: 'شكشوكة + خبز', items: [['shakshuka', 250], ['bread', 70], ['cheese', 17]] },
+  ],
+};
+
+export const CATS = [
+  { id: 'protein', n: 'بروتين', ic: 'bolt' },
+  { id: 'carb', n: 'نشويات', ic: 'bowl' },
+  { id: 'dairy', n: 'حليب وجبن', ic: 'coffee' },
+  { id: 'veg', n: 'خضر', ic: 'apple' },
+  { id: 'fat', n: 'دهون وحلو', ic: 'drop' },
+  { id: 'fruit', n: 'فواكه', ic: 'apple' },
+  { id: 'dish', n: 'أطباق واجدة', ic: 'bowl' },
+  { id: 'drink', n: 'مشروبات', ic: 'coffee' },
 ];
+
+export function macrosOf(items, mult = 1) {
+  let kcal = 0, p = 0, c = 0, f = 0;
+  (items || []).forEach(([id, g]) => {
+    const F = FOODS[id]; if (!F) return;
+    const x = (g * mult) / 100;
+    kcal += F.kcal * x; p += F.p * x; c += F.c * x; f += F.f * x;
+  });
+  return { kcal: Math.round(kcal), p: Math.round(p * 10) / 10, c: Math.round(c * 10) / 10, f: Math.round(f * 10) / 10 };
+}
+
+export const planTotals = (plan = PLAN) => plan.reduce((a, m) => {
+  const t = macrosOf(m.items);
+  return { kcal: a.kcal + t.kcal, p: Math.round((a.p + t.p) * 10) / 10, c: a.c + t.c, f: a.f + t.f };
+}, { kcal: 0, p: 0, c: 0, f: 0 });
+
+/* الماكروز المستهدفة من المصادر:
+   - بروتين 1.4–2.0 غ/كغ/يوم (ISSN 2017). 61 كغ × 1.8 = ~110 غ، الهدف 125 غ كاين فالمجال.
+   - السعرات: Mifflin-St Jeor → BMR ≈ 1,617، ×1.45 (نشاط خفيف) ≈ 2,345 → 2,400 هدف معقول للزيادة البطيئة. */

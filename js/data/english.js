@@ -1,6 +1,8 @@
-/* صعود — الإنجليزية: 90 نهار */
+/* صعود — الإنجليزية: 90 نهار
+   الطريقة: هضرة يومية بصوتك (output) + تصحيح من بعد، ماشي قراية قواعد برك.
+   الأساس: التصحيح المؤجل كيقلل التوتر وكيحسن الطلاقة؛ 15 دقيقة كل نهار أهم من ساعتين مرة فالأسبوع. */
 
-const EN_PHASES = [
+export const EN_PHASES = [
   { id:1, from:1,  to:30,  n:'الشهر ١ — هضرة يومية',
     d:'كل نهار 15 دقيقة هضرة بصوتك. ما تصححش فوسط الهضرة — سالي، من بعد صحح.',
     task:'سجل 15 دقيقة هضرة (ولا 3 مقاطع × 5 دقايق) بلا ما توقف.' },
@@ -12,8 +14,7 @@ const EN_PHASES = [
     task:'قلد 60 ثانية من فيديو + 10 دقايق هضرة فالتطبيق.' }
 ];
 
-/* كل نهار: سؤال + تلميح بالدارجة + جوج تعبيرات تنفعك */
-const EN_Q = [
+export const EN_Q = [
  {q:"What did you do today?", h:"هضر على نهارك بالترتيب: صباح، عشية، ليل.", e:["I woke up around 11 and started my day slowly.","In the afternoon I worked on..."]},
  {q:"Describe your room.", h:"اللون، الحجم، شنو كاين، شنو كيعجبك فيه.", e:["It's a small room with a lot of light.","The best thing about it is..."]},
  {q:"What did you eat today? Was it good?", h:"سمّي الماكلة وقول واش عجباتك وعلاش.", e:["I had eggs and bread for breakfast.","It was simple but filling."]},
@@ -108,8 +109,7 @@ const EN_Q = [
  {q:"Look back at day 1: what can you do now that you couldn't do then?", h:"قارن بالصدق.", e:["On day one I couldn't speak for two minutes.","Now I can, even with mistakes."]}
 ];
 
-/* غلطات شائعة عند اللي كيهضرو بالدارجة */
-const EN_COMMON = [
+export const EN_COMMON = [
   { w:'I am agree', r:'I agree', why:'"agree" فعل، ماشي صفة.' },
   { w:'I have 22 years', r:"I'm 22 years old", why:'العمر كيتقال بـ"be" ماشي "have".' },
   { w:'since 2 hours', r:'for 2 hours', why:'"for" للمدة، "since" لنقطة فالوقت.' },
@@ -129,3 +129,51 @@ const EN_COMMON = [
   { w:'I\'m living here since 2019', r:"I've lived here since 2019", why:'"since" كتطلب present perfect.' },
   { w:'How much years?', r:'How many years?', why:'"many" مع اللي كيتعد.' }
 ];
+/* نصائح يومية — النغمة والهضرة */
+export const EN_TIPS = [
+  { t: 'الـ"th" ماشي "z"', d: 'حط لسانك بين السنين وحدة خفيفة ودوز الهوا. "think" ماشي "sink". ديرها 10 مرات.' },
+  { t: 'الـ"p" و"b" بلا هوا زايد', d: 'فالدارجة كنشدو الهوا. بالإنجليزية "p" فيه دفعة هوا خفيفة قدام الورقة.' },
+  { t: 'الضغط على المقطع الصحيح', d: '"PREsent" (هدية/حاضر) و"preSENT" (كيقدم) مختلفين. الكلمة كتتبدل بالضغط.' },
+  { t: 'ما تترجمش حرف بحرف', d: '"عندي 22 عام" ماشي "I have 22 years" — بالإنجليزية "I am 22 years old".' },
+  { t: 'استعمل جمل قصيرة', d: '3 جمل قصيرة واضحة خير من جملة طويلة مخربقة. اللي كيهضر معاك كيسمع، ماشي كيقرا.' },
+  { t: 'الـ-ed فالماضي', d: 'اللي كيسالي بـ"t" ولا "k" كيتنطق "t" (worked). اللي كيسالي بـ"d" كيتنطق "id" (needed).' },
+  { t: 'Fillers', d: 'ملي كتوقف، ماشي سكوت: "well…", "you know…", "let me think". هادي طبيعية فالهضرة.' },
+  { t: '"a" و"the"', d: 'حاجة أول مرة: "a". حاجة معروفة ولا وحدة برك: "the". إلا نسيتها ما كتمنعش الفهم.' },
+  { t: 'السؤال بالـ"do"', d: '"Do you like…?" ماشي "You like…?" — الفعل كيجي قبل الفاعل فالسؤال.' },
+  { t: 'كلمة كل نهار', d: 'ختار كلمة جديدة واستعملها 3 مرات فداك النهار. الكلمة اللي ما تستعملش كتنسى.' },
+  { t: 'سمع بلا ترجمة', d: 'فيديو 60 ثانية بلا ترجمة. ما تفهمش كلشي؟ عادي. جبد 3 كلمات برك.' },
+  { t: 'سجل صوتك وسمعو', d: 'صعيب ولكن أسرع طريق. غلط واحد فكل تسجيل كافي باش تبدل.' },
+  { t: 'السرعة ماشي هي الهدف', d: 'هضر بشوية وبوضوح. اللي كيهضر بسرعة وبأغلاط كيبان أقل ثقة.' },
+  { t: 'الروتين: 3 جمل', d: 'كل صباح: شنو درت البارح، شنو غادي ندير اليوم، كيفاش حاس. 3 جمل بالصوت.' },
+];
+
+/* عبارات جاهزة — كتستعملها فالحياة اليومية */
+export const EN_PHRASES = [
+  { en: 'Could you say that again, please?', ar: 'واش تعاودها الله يخليك؟', when: 'ملي ما سمعتيش' },
+  { en: 'Sorry, my English is still improving.', ar: 'سمح ليا، الإنجليزية ديالي مازال كتحسن', when: 'باش تاخد راحة' },
+  { en: "I'm not sure I understand. Can you explain?", ar: 'ما تأكدتش واش فهمت. واش تشرح؟', when: 'فالشغل' },
+  { en: 'Let me think for a second.', ar: 'خليني نفكر شي ثانية', when: 'باش تربح وقت' },
+  { en: 'That sounds good to me.', ar: 'هادا كيبان مزيان ليا', when: 'موافقة' },
+  { en: "I'd rather do it tomorrow.", ar: 'نفضل نديرها غدا', when: 'رفض مؤدب' },
+  { en: 'How much does it cost?', ar: 'شحال الثمن؟', when: 'شراء' },
+  { en: 'Can I pay by card?', ar: 'واش نقدر نخلص بالكارت؟', when: 'شراء' },
+  { en: "I'm just looking, thanks.", ar: 'غير كنشوف، شكرا', when: 'فالحانوت' },
+  { en: 'Could you help me with this?', ar: 'واش تقدر تعاوني فهادشي؟', when: 'طلب مساعدة' },
+  { en: 'What time do you open?', ar: 'شحال كتحلّو؟', when: 'سؤال على الوقت' },
+  { en: 'I have a reservation under Aisa.', ar: 'عندي حجز باسم أيسا', when: 'ريستوران' },
+  { en: 'No sugar, please.', ar: 'بلا سكر، الله يخليك', when: 'قهوة/أتاي' },
+  { en: 'Where is the nearest pharmacy?', ar: 'فين أقرب فارماسيان؟', when: 'طريق' },
+  { en: 'I need to cancel my appointment.', ar: 'بغيت نلغي الموعد', when: 'موعد' },
+  { en: "It's not what I ordered.", ar: 'هادا ماشي اللي طلبت', when: 'مشكل فالطلب' },
+  { en: 'Can you send me the details by email?', ar: 'واش تصيفط ليا التفاصيل بالإيميل؟', when: 'شغل' },
+  { en: "I'll get back to you today.", ar: 'غادي نرد عليك اليوم', when: 'شغل' },
+  { en: 'Thanks for your patience.', ar: 'شكرا على الصبر ديالك', when: 'خدمة العملاء' },
+  { en: 'Nice to meet you. How long have you been here?', ar: 'متشرف. شحال عندك هنا؟', when: 'تعارف' },
+  { en: 'What do you do for work?', ar: 'شنو كتدير فالشغل؟', when: 'تعارف' },
+  { en: "I'm working on my English every day.", ar: 'كنخدم على الإنجليزية ديالي كل نهار', when: 'تعريف بنفسك' },
+  { en: 'Could we speak a bit slower?', ar: 'واش نهضرو شوية بشوية؟', when: 'مكالمة' },
+  { en: 'Have a good one!', ar: 'نهار مزيان!', when: 'وداع' },
+];
+
+export function qOfDay(dayN) { return EN_Q[(dayN - 1 + EN_Q.length) % EN_Q.length]; }
+export function tipOfDay(dayN) { return EN_TIPS[(dayN - 1 + EN_TIPS.length) % EN_TIPS.length]; }
