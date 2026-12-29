@@ -1,5 +1,5 @@
 /* صعود — شاشة النهار */
-import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, animateNum, burst, fmtDate, today, addDays, diffDays, dayName } from '../core.js';
+import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, animateNum, burst, fmtDate, today, addDays, diffDays, dayName, dayShort } from '../core.js';
 import { S, CHECKS, isOn, toggleCheck, score, dayDone, streak, weekStreak, dayNumber, lastWeight, weightDelta, addWeight, foodTotals, enDone, enStreak, weekStats } from '../store.js';
 import { PROGRAM } from '../data/workouts.js';
 import { qOfDay } from '../data/english.js';
@@ -83,7 +83,7 @@ export function render() {
     </div>
     <div class="week-strip">
       ${week.map(({ k, s }) => `<div class="${s >= 4 ? 'on' : ''} ${k === t ? 'today' : ''}">
-        <span>${dayName(k).replace('ال', '').slice(0, 3)}</span><b class="n">${s < 0 ? '·' : s}</b></div>`).join('')}
+        <span>${dayShort(k)}</span><b class="n">${s < 0 ? '·' : s}</b></div>`).join('')}
     </div>
   </section>
 
