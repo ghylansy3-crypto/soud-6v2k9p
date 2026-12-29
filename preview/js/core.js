@@ -267,10 +267,12 @@ export const addDays = (k, n) => { const d = parseD(k); d.setDate(d.getDate() + 
 export const diffDays = (a, b) => Math.round((parseD(b) - parseD(a)) / 86400000);
 export const weekStart = k => { const d = parseD(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dkey(d); };
 const AR_D = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const AR_DS = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 const AR_M = ['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'];
 export const fmtDate = k => { const d = parseD(k); return `${AR_D[d.getDay()]}، ${d.getDate()} ${AR_M[d.getMonth()]}`; };
 export const fmtDateShort = k => { const d = parseD(k); return `${d.getDate()}/${d.getMonth() + 1}`; };
 export const dayName = k => AR_D[parseD(k).getDay()];
+export const dayShort = k => AR_DS[parseD(k).getDay()];
 
 /* ---------- misc ui ---------- */
 export function stagger(root) {

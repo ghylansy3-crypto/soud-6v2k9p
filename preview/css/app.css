@@ -124,7 +124,7 @@ html[data-theme="light"] .boot{background:radial-gradient(90% 60% at 50% 26%,#ff
 .nav{position:fixed;inset-inline:0;bottom:0;z-index:45;
   height:calc(var(--nav-h) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
   display:grid;grid-template-columns:repeat(6,1fr);align-items:center;
-  background:color-mix(in srgb,var(--bg) 97%,transparent);
+  background:var(--bg);
   backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);
   border-top:1px solid var(--line)}
 .nav-pill{position:absolute;top:9px;height:30px;width:46px;border-radius:10px;
