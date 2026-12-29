@@ -320,10 +320,11 @@ function priceSheet() {
 }
 
 function planSheet() {
-  const p = planTotals();
+  const cp = currentPlan();
+  const p = { kcal: cp.kcal, p: cp.p };
   openSheet('الخطة اليومية', `
-    <p class="small muted" style="margin-bottom:14px">هادي خطة كاملة كتوصل لـ${fmt(S.data.goals.kcal)} سعرة و ${fmt(S.data.goals.p)} غ بروتين. ما كملتيهاش كلها؟ سجل اللي كليت.</p>
-    ${PLAN.map(m => {
+    <p class="small muted" style="margin-bottom:14px">هادي خطة كاملة كتوصل لـ${fmt(S.data.goals.kcal)} سعرة و ${fmt(S.data.goals.p)} غ بروتين، محسوبة على ميزانيتك${ownedCount() ? ' و على اللي عندك فدار' : ''}. ما كملتيهاش كلها؟ سجل اللي كليت.</p>
+    ${cp.meals.map(m => {
       const mm = macrosOf(m.items);
       return `<div class="row"><span class="ico">${icon(m.ic)}</span>
         <span class="grow"><span class="t">${esc(m.slot)} · ${m.time}</span>
