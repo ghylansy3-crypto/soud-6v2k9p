@@ -229,7 +229,7 @@ export function mount(root) {
     const id = b.dataset.loop;
     const t = today();
     if (id === 'en') {
-      if (!enDone(t)) { markEn(t, 5); haptic(12); toast('5 دقايق إنجليزية تسجلو'); }
+      if (!enDone(t)) { markEn(t, 5); haptic(12); toast('5 دقايق إنجليزية، تسجلات'); }
     } else if (!isOn(t, id)) {
       toggleCheck(t, id); haptic(14);
     }

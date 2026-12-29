@@ -1,4 +1,4 @@
-const V = 'soud-v4.5.0';
+const V = 'soud-v4.6.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/core.js', 'js/store.js',

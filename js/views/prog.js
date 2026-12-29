@@ -190,7 +190,7 @@ export function measSheet() {
     $('#mSave', body).addEventListener('click', () => {
       addMeas(vals);
       document.querySelector('#sheet .sheet-head .icon-btn').click();
-      toast('تسجلو القياسات');
+      toast('القياسات تسجلت');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
   });

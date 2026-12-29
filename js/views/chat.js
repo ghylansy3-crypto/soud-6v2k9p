@@ -118,7 +118,7 @@ export function mount(root) {
     keySave.addEventListener('click', () => {
       const v = $('#keyIn', root).value.trim();
       if (!v.startsWith('AIza') && v.length < 20) { toast('المفتاح كيبان غالط'); return; }
-      S.data.settings.key = v; S.save(); toast('تحفظ المفتاح');
+      S.data.settings.key = v; S.save(); toast('المفتاح تسجل');
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     return;
@@ -222,7 +222,7 @@ function showFixes(out) {
         const [w, r] = l.split('|').map(x => (x || '').trim());
         if (w && r) addMistake(w, r);
       });
-      toast('تسجلو فقسم English');
+      toast('تسجل فقسم English');
       document.querySelector('#sheet .sheet-head .icon-btn').click();
     });
   });

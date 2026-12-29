@@ -2,6 +2,7 @@
 import { today, addDays, diffDays, dkey, weekStart, parseD, clamp } from './core.js';
 
 const KEY = 'soud.v2';
+const BAK = 'soud.bak';
 const OLD = 'soud.v1';
 
 export const CHECKS = [
@@ -73,8 +74,35 @@ export const S = {
     return this.data;
   },
   save() {
-    try { localStorage.setItem(KEY, JSON.stringify(this.data)); }
+    try { localStorage.setItem(KEY, JSON.stringify(this.data)); this.snapshot(); }
     catch (e) { console.warn('save failed', e); }
+  },
+  snapshot() {
+    try {
+      const now = Date.now();
+      const list = this.backups();
+      if (list.length && now - list[0].t < 3 * 3600 * 1000) return;
+      const slot = list.length ? (list[0].i + 1) % 3 : 0;
+      localStorage.setItem(BAK + '.' + slot, JSON.stringify({ t: now, d: this.data }));
+    } catch (e) { /* ما عندناش بلاصة */ }
+  },
+  backups() {
+    const out = [];
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = localStorage.getItem(BAK + '.' + i);
+        if (r) { const o = JSON.parse(r); if (o && o.t) out.push({ i, t: o.t }); }
+      } catch (e) { /* خاسر */ }
+    }
+    return out.sort((a, b) => b.t - a.t);
+  },
+  restore(i) {
+    const r = localStorage.getItem(BAK + '.' + i);
+    if (!r) throw new Error('ما كاينش نسخة');
+    const o = JSON.parse(r);
+    this.data = Object.assign(DEF(), o.d);
+    localStorage.setItem(KEY, JSON.stringify(this.data));
+    return o.t;
   },
   reset() { this.data = DEF(); this.save(); },
   export() { return JSON.stringify(this.data, null, 1); },

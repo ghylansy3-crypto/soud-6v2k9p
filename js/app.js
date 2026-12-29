@@ -138,6 +138,10 @@ function settingsSheet() {
       <button class="btn btn-sm" id="expBtn">${icon('download')} تصدير</button>
       <button class="btn btn-sm" id="impBtn">${icon('upload')} استيراد</button>
     </div>
+    ${(() => { const b = S.backups()[0]; return b
+      ? `<div class="tiny muted" style="margin-bottom:8px">آخر نسخة احتياطية: ${new Date(b.t).toLocaleString('ar-MA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>
+         <button class="btn btn-sm btn-soft block" id="restoreBtn" style="margin-bottom:10px">${icon('refresh')} سترجع من آخر نسخة</button>`
+      : `<div class="tiny muted" style="margin-bottom:10px">ما زال ما كاينش نسخة احتياطية. كتتسجل وحدها أول ما تبدل شي حاجة.</div>`; })()}
     <input type="file" id="impFile" accept="application/json" class="hidden">
     <button class="btn btn-sm block" id="srcBtn">${icon('book')} المصادر العلمية</button>
     <button class="btn btn-sm block" id="resetBtn" style="margin-top:10px;color:var(--bad)">${icon('trash')} حذف كلشي والبداية من جديد</button>
@@ -157,15 +161,23 @@ function settingsSheet() {
       S.data.profile.h = +$('#pH', body).value || 178;
       S.data.profile.age = +$('#pA', body).value || 22;
       S.data.settings.key = $('#gKey', body).value.trim();
-      S.save(); toast('تحفظ'); render();
+      S.save(); toast('الإعدادات تسجلت'); render();
     });
-    $('#expBtn', body).addEventListener('click', () => { download('soud-backup.json', S.export()); toast('تصدر الملف'); });
+    const rb = $('#restoreBtn', body);
+    if (rb) rb.addEventListener('click', () => {
+      const b = S.backups()[0];
+      if (!b) return;
+      if (!confirm('سترجع الداتا من نسخة ' + new Date(b.t).toLocaleString('ar-MA') + '؟ اللي دابا غادي يتبدل.')) return;
+      try { S.restore(b.i); closeSheet(); render(); toast('سترجعو الداتا'); }
+      catch (e) { toast('ما قدرتش نسترجع'); }
+    });
+    $('#expBtn', body).addEventListener('click', () => { download('soud-backup.json', S.export()); toast('الملف تصدر'); });
     $('#impBtn', body).addEventListener('click', () => $('#impFile', body).click());
     $('#impFile', body).addEventListener('change', ev => {
       const f = ev.target.files[0]; if (!f) return;
       const r = new FileReader();
       r.onload = () => {
-        try { S.import(String(r.result)); toast('تحمل'); render(); closeSheet(); }
+        try { S.import(String(r.result)); toast('تحمل الملف'); render(); closeSheet(); }
         catch (err) { toast('الملف ماشي صالح'); }
       };
       r.readAsText(f);
