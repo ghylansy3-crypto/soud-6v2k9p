@@ -71,11 +71,11 @@ export function render() {
         <span class="grow"><span class="t">${esc(e.n)}</span><span class="s">${esc(e.mus)} · 3×15-20</span></span>
         <span class="chev">${icon('chev')}</span></button>`;
     }).join('')}
-    <div class="tiny muted" style="margin-top:8px;line-height:1.6">هادو كيخدمو على ميلان الكتف للقدام. الدليل كيقول إنهم كيحسنو الوضعية، ولكن ماشي علاج مضمون — دونك كيدخلو مع التمرين ماشي بلاصتو.</div>
+    <div class="tiny muted" style="margin-top:8px;line-height:1.6">هادو كيخدمو على ميلان الكتف للقدام. الدليل كيقول إنهم كيحسنو الوضعية، ولكن ماشي علاج مضمون، دونك كيدخلو مع التمرين ماشي بلاصتو.</div>
   </section>
 
   <section class="card stagger">
-    <div class="card-h"><div class="ico">${icon('bolt')}</div><div class="grow"><h3>التسخين</h3><div class="sub">5 دقايق قبل كل جلسة — ماشي اختياري</div></div></div>
+    <div class="card-h"><div class="ico">${icon('bolt')}</div><div class="grow"><h3>التسخين</h3><div class="sub">5 دقايق قبل كل جلسة، ماشي اختياري</div></div></div>
     ${WARMUP.map(w => `<div class="row"><span class="ico">${icon(w.ic)}</span>
       <span class="grow"><span class="t">${esc(w.n)}</span><span class="s">${esc(w.d)}</span></span></div>`).join('')}
   </section>
@@ -294,7 +294,7 @@ export function mountSession(root, dayId) {
       if (left <= 0) {
         clearInterval(el._t);
         try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {}
-        toast('الراحة كملت — السيت اللي جاي');
+        toast('الراحة كملت، السيت اللي جاي');
         el.remove();
         return;
       }

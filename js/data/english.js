@@ -3,13 +3,13 @@
    الأساس: التصحيح المؤجل كيقلل التوتر وكيحسن الطلاقة؛ 15 دقيقة كل نهار أهم من ساعتين مرة فالأسبوع. */
 
 export const EN_PHASES = [
-  { id:1, from:1,  to:30,  n:'الشهر ١ — هضرة يومية',
-    d:'كل نهار 15 دقيقة هضرة بصوتك. ما تصححش فوسط الهضرة — سالي، من بعد صحح.',
+  { id:1, from:1,  to:30,  n:'الشهر ١ · هضرة يومية',
+    d:'كل نهار 15 دقيقة هضرة بصوتك. ما تصححش فوسط الهضرة، سالي، من بعد صحح.',
     task:'سجل 15 دقيقة هضرة (ولا 3 مقاطع × 5 دقايق) بلا ما توقف.' },
-  { id:2, from:31, to:60,  n:'الشهر ٢ — هضرة + دقة',
+  { id:2, from:31, to:60,  n:'الشهر ٢ · هضرة + دقة',
     d:'نفس الهضرة، وزيد 5 دقايق تصحيح: عاود سمع التسجيل واكتب 3 أغلاط.',
     task:'15 دقيقة هضرة + عاود سمع وسجل 3 أغلاط فالليستة.' },
-  { id:3, from:61, to:90,  n:'الشهر ٣ — سمع وتقليد',
+  { id:3, from:61, to:90,  n:'الشهر ٣ · سمع وتقليد',
     d:'ختار فيديو 1-2 دقيقة (يوتيوب) بالإنجليزية، سمعو 3 مرات، ومن بعد قلدو جملة بجملة.',
     task:'قلد 60 ثانية من فيديو + 10 دقايق هضرة فالتطبيق.' }
 ];
@@ -20,7 +20,7 @@ export const EN_Q = [
  {q:"What did you eat today? Was it good?", h:"سمّي الماكلة وقول واش عجباتك وعلاش.", e:["I had eggs and bread for breakfast.","It was simple but filling."]},
  {q:"What do you want to change this year?", h:"جوج حوايج برك، بلا مبالغة.", e:["I want to gain weight and speak English every day.","I'm working on it step by step."]},
  {q:"Tell me about your family.", h:"شحال منهم، شنو كيديرو، شكون قريب ليك.", e:["There are five of us in the house.","We're close, but we're all busy."]},
- {q:"What did you do last weekend?", h:"الويكاند اللي فات — بلا 'I go'، استعمل 'I went'.", e:["Last weekend I stayed home and rested.","On Sunday I met a friend for tea."]},
+ {q:"What did you do last weekend?", h:"الويكاند اللي فات، بلا 'I go'، استعمل 'I went'.", e:["Last weekend I stayed home and rested.","On Sunday I met a friend for tea."]},
  {q:"Describe your city.", h:"سمّي المدينة، قول شنو مشهور فيها، وشنو كيعجبك.", e:["It's quiet compared to Casablanca.","The food here is the best part."]},
  {q:"What is your job? What do you do exactly?", h:"3 جمل: شنو كتدير، فين، ومع شكون.", e:["I run a small business.","Most of my day goes into orders and messages."]},
  {q:"What did you learn yesterday?", h:"أي حاجة: كلمة، حرفة، معلومة.", e:["I learned a new word: 'consistency'.","I also learned that..."]},
@@ -134,12 +134,12 @@ export const EN_TIPS = [
   { t: 'الـ"th" ماشي "z"', d: 'حط لسانك بين السنين وحدة خفيفة ودوز الهوا. "think" ماشي "sink". ديرها 10 مرات.' },
   { t: 'الـ"p" و"b" بلا هوا زايد', d: 'فالدارجة كنشدو الهوا. بالإنجليزية "p" فيه دفعة هوا خفيفة قدام الورقة.' },
   { t: 'الضغط على المقطع الصحيح', d: '"PREsent" (هدية/حاضر) و"preSENT" (كيقدم) مختلفين. الكلمة كتتبدل بالضغط.' },
-  { t: 'ما تترجمش حرف بحرف', d: '"عندي 22 عام" ماشي "I have 22 years" — بالإنجليزية "I am 22 years old".' },
+  { t: 'ما تترجمش حرف بحرف', d: '"عندي 22 عام" ماشي "I have 22 years"، بالإنجليزية "I am 22 years old".' },
   { t: 'استعمل جمل قصيرة', d: '3 جمل قصيرة واضحة خير من جملة طويلة مخربقة. اللي كيهضر معاك كيسمع، ماشي كيقرا.' },
   { t: 'الـ-ed فالماضي', d: 'اللي كيسالي بـ"t" ولا "k" كيتنطق "t" (worked). اللي كيسالي بـ"d" كيتنطق "id" (needed).' },
   { t: 'Fillers', d: 'ملي كتوقف، ماشي سكوت: "well…", "you know…", "let me think". هادي طبيعية فالهضرة.' },
   { t: '"a" و"the"', d: 'حاجة أول مرة: "a". حاجة معروفة ولا وحدة برك: "the". إلا نسيتها ما كتمنعش الفهم.' },
-  { t: 'السؤال بالـ"do"', d: '"Do you like…?" ماشي "You like…?" — الفعل كيجي قبل الفاعل فالسؤال.' },
+  { t: 'السؤال بالـ"do"', d: '"Do you like…?" ماشي "You like…?"، الفعل كيجي قبل الفاعل فالسؤال.' },
   { t: 'كلمة كل نهار', d: 'ختار كلمة جديدة واستعملها 3 مرات فداك النهار. الكلمة اللي ما تستعملش كتنسى.' },
   { t: 'سمع بلا ترجمة', d: 'فيديو 60 ثانية بلا ترجمة. ما تفهمش كلشي؟ عادي. جبد 3 كلمات برك.' },
   { t: 'سجل صوتك وسمعو', d: 'صعيب ولكن أسرع طريق. غلط واحد فكل تسجيل كافي باش تبدل.' },

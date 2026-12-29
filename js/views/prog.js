@@ -112,7 +112,7 @@ export function render() {
     </div>
     <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:6px">
       <b class="n" style="font-size:${last ? 'var(--t-4xl)' : 'var(--t-2xl)'};font-weight:700;letter-spacing:-.03em;line-height:1.1;color:${last ? 'var(--fg)' : 'var(--dim2)'}">${last ? fmt(last.kg, 1) : '—'}</b>
-      <span class="muted small">كغ</span>
+      ${last ? '<span class="muted small">كغ</span>' : ''}
       ${delta ? `<span class="chip ${delta > 0 ? 'ok' : 'bad'}">${delta > 0 ? '+' : ''}${fmt(delta, 1)} كغ</span>` : ''}
     </div>
     ${chart()}

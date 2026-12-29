@@ -9,7 +9,7 @@ export const SRC = {
   MF:   { n: 'MyFoodData', url: 'https://www.myfooddata.com/' },
   VC:   { n: 'Voedingscentrum (هولندا)', url: 'https://www.voedingscentrum.nl/' },
   CALC: { n: 'محسوب من مكونات الطبق', url: '' },
-  EST:  { n: 'تقدير — بلا مصدر رسمي', url: '' },
+  EST:  { n: 'تقدير بلا مصدر رسمي', url: '' },
 };
 
 export const FOODS = {

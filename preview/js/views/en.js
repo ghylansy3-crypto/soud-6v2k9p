@@ -60,7 +60,7 @@ export function render() {
     <div class="rec-wrap">
       <button class="rec-btn" id="recBtn" aria-label="بدا التسجيل">${icon('mic')}</button>
       <div class="n" id="recTime" style="font-size:var(--t-lg);font-weight:700">0:00</div>
-      <div class="tiny muted" id="recHint" style="text-align:center;max-width:30ch">دوس وابدا تهضر — بالإنجليزية، بلا ما تترجم</div>
+      <div class="tiny muted" id="recHint" style="text-align:center;max-width:30ch">دوس وابدا تهضر، بالإنجليزية، بلا ما تترجم</div>
       <audio id="recAudio" controls class="hidden" style="width:100%;margin-top:8px"></audio>
     </div>
     <div class="btn-row" style="margin-top:14px">

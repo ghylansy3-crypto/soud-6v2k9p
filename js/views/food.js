@@ -6,7 +6,7 @@ import { FOODS, PLAN, ALTS, CATS, SRC, macrosOf, planTotals } from '../data/food
 export const title = () => 'الماكلة';
 export const sub = () => {
   const t = foodTotals(today());
-  return `${fmt(t.kcal)} / ${fmt(S.data.goals.kcal)} سعرة · ${fmt(t.p)} غ بروتين`;
+  return `${fmt(t.kcal)} من ${fmt(S.data.goals.kcal)} سعرة · ${fmt(t.p)} غ بروتين`;
 };
 
 const SLOT_KEY = m => m.slot;
@@ -53,7 +53,7 @@ export function render() {
       </div>
     </div>
     <div class="macro-grid">
-      <div class="macro"><span>بروتين</span><b class="n">${fmt(tot.p)} <small style="color:var(--dim2);font-weight:500">/ ${fmt(g.p)} غ</small></b>
+      <div class="macro"><span>بروتين</span><b class="n">${fmt(tot.p)} <small style="color:var(--dim2);font-weight:500">من ${fmt(g.p)} غ</small></b>
         <div class="bar-line p thin" style="margin-top:6px"><i style="width:${Math.min(100, tot.p / g.p * 100)}%"></i></div></div>
       <div class="macro"><span>كربو</span><b class="n">${fmt(tot.c)} <small style="color:var(--dim2);font-weight:500">غ</small></b></div>
       <div class="macro"><span>دهون</span><b class="n">${fmt(tot.f)} <small style="color:var(--dim2);font-weight:500">غ</small></b></div>
@@ -98,7 +98,7 @@ export function render() {
     </div>
     ${logged.length ? logged.slice().reverse().map(f => `<div class="food-row">
         <div class="grow"><div class="nm">${esc(f.n)}</div>
-          <div class="mt n">${f.kcal} سعرة · ${fmt(f.p)}غ بروتين${f.g ? ' · ' + f.g + 'غ' : ''}</div></div>
+          <div class="mt n">${f.kcal} سعرة · ${fmt(f.p)} غ بروتين${f.g ? ' · ' + f.g + 'غ' : ''}</div></div>
         <button class="btn-icon" style="width:30px;height:30px" data-del="${f.id}">${icon('x')}</button>
       </div>`).join('')
       : `<div class="empty"><div class="art">${icon('bowl')}</div><b>ما زال بلا ماكلة</b>
@@ -145,7 +145,7 @@ function renderRefresh() {
   mount(main);
   const sub = $('#barSub'); if (sub) sub.textContent = sub_();
 }
-const sub_ = () => { const t = foodTotals(today()); return `${fmt(t.kcal)} / ${fmt(S.data.goals.kcal)} سعرة · ${fmt(t.p)} غ بروتين`; };
+const sub_ = () => { const t = foodTotals(today()); return `${fmt(t.kcal)} من ${fmt(S.data.goals.kcal)} سعرة · ${fmt(t.p)} غ بروتين`; };
 
 function altSheet(i) {
   const m = PLAN[i];
@@ -161,7 +161,7 @@ function altSheet(i) {
           return `<li><b>${esc(F.n)}</b><span class="g n">${gr}غ</span></li>`;
         }).join('')}</ul>
         <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
-          <span class="tiny muted n" style="flex:1">${mm.kcal} سعرة · ${fmt(mm.p)}غ بروتين</span>
+          <span class="tiny muted n" style="flex:1">${mm.kcal} سعرة · ${fmt(mm.p)} غ بروتين</span>
           <button class="btn btn-sm btn-soft" data-logalt="${j}">${icon('check')} سجل هادي</button>
         </div>
       </div>`;
@@ -210,7 +210,7 @@ export function foodPicker() {
       const items = Object.entries(FOODS).filter(([, f]) => f.cat === cat);
       list.innerHTML = items.length ? items.map(([id, f]) => `<div class="food-row">
         <div class="grow"><div class="nm">${esc(f.n)}</div>
-          <div class="mt n">${f.kcal} سعرة · ${f.p}غ بروتين / 100غ${f.src === 'EST' ? ' · تقدير' : ''}</div></div>
+          <div class="mt n">${f.kcal} سعرة · ${f.p} غ بروتين لكل 100 غ${f.src === 'EST' ? ' · تقدير' : ''}</div></div>
         <button class="add" data-food="${id}">${icon('plus')}</button>
       </div>`).join('') : '<div class="empty"><p>ما كاين حتى شي حاجة فهاد القسم.</p></div>';
       $$('[data-food]', list).forEach(b => b.addEventListener('click', () => gramsSheet(b.dataset.food)));
@@ -231,7 +231,7 @@ function gramsSheet(id) {
   openSheet(F.n, `
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       <span class="chip">${F.kcal} سعرة / 100غ</span>
-      <span class="chip">${F.p}غ بروتين</span>
+      <span class="chip">${F.p} غ بروتين</span>
       <span class="chip">${SRC[F.src] ? esc(SRC[F.src].n) : ''}</span>
     </div>
     <div style="display:grid;justify-items:center;gap:12px;margin:6px 0 18px">
@@ -248,7 +248,7 @@ function gramsSheet(id) {
     const paint = () => {
       const x = grams / 100;
       $('#gVal', body).textContent = grams;
-      $('#gMacros', body).innerHTML = `<span class="n">${Math.round(F.kcal * x)} سعرة · ${Math.round(F.p * x * 10) / 10}غ بروتين · ${Math.round(F.c * x * 10) / 10}غ كربو · ${Math.round(F.f * x * 10) / 10}غ دهون</span>`;
+      $('#gMacros', body).innerHTML = `<span class="n">${Math.round(F.kcal * x)} سعرة · ${Math.round(F.p * x * 10) / 10} غ بروتين · ${Math.round(F.c * x * 10) / 10} غ كربو · ${Math.round(F.f * x * 10) / 10} غ دهون</span>`;
     };
     $$('[data-g]', body).forEach(b => b.addEventListener('click', () => {
       grams = Math.max(step, grams + parseInt(b.dataset.g)); haptic(5); paint();

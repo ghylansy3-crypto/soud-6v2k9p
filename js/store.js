@@ -7,7 +7,7 @@ const OLD = 'soud.v1';
 export const CHECKS = [
   { id: 'workout', t: 'التمرين', s: 'الجلسة كاملة، ولا 20 دقيقة على الأقل', ic: 'dumbbell' },
   { id: 'food', t: 'الماكلة', s: 'وصلت 2,400 سعرة و 125 غ بروتين', ic: 'bowl' },
-  { id: 'water', t: 'الما', s: '2.5 لتر — 10 كيسان', ic: 'drop' },
+  { id: 'water', t: 'الما', s: '2.5 لتر · 10 كيسان', ic: 'drop' },
   { id: 'sleep', t: 'النعاس', s: '7 سوايع على الأقل', ic: 'bed' },
   { id: 'steps', t: 'الخطوات', s: '8,000 خطوة', ic: 'steps' },
 ];

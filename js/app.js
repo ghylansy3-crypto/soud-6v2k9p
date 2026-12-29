@@ -192,11 +192,11 @@ function sourcesSheet() {
     <div class="divider"></div>
     <div class="card-h"><div class="ico">${icon('heart')}</div><div class="grow"><h3>الصحة</h3></div></div>
     <a class="row" href="https://www.tandfonline.com/doi/full/10.1186/s12970-017-0177-8" target="_blank" rel="noopener">
-      <span class="grow"><span class="t">ISSN — البروتين 1.4–2.0 غ/كغ</span><span class="s">JISSN 2017</span></span><span class="chev">${icon('link')}</span></a>
+      <span class="grow"><span class="t">ISSN · البروتين 1.4–2.0 غ/كغ</span><span class="s">JISSN 2017</span></span><span class="chev">${icon('link')}</span></a>
     <a class="row" href="https://ajcn.nutrition.org/article/S0002-9165(23)16698-6/abstract" target="_blank" rel="noopener">
-      <span class="grow"><span class="t">Mifflin-St Jeor — حساب السعرات</span><span class="s">Am J Clin Nutr 1990</span></span><span class="chev">${icon('link')}</span></a>
+      <span class="grow"><span class="t">Mifflin-St Jeor · حساب السعرات</span><span class="s">Am J Clin Nutr 1990</span></span><span class="chev">${icon('link')}</span></a>
     <a class="row" href="https://aasm.org/advocacy/position-statements/adult-sleep-duration-health-advisory/" target="_blank" rel="noopener">
-      <span class="grow"><span class="t">AASM — 7 سوايع نعاس</span></span><span class="chev">${icon('link')}</span></a>
+      <span class="grow"><span class="t">AASM · 7 سوايع نعاس</span></span><span class="chev">${icon('link')}</span></a>
     <a class="row" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/" target="_blank" rel="noopener">
       <span class="grow"><span class="t">الخطوات والوفيات — 7,000 خطوة</span><span class="s">Lancet Public Health 2022</span></span><span class="chev">${icon('link')}</span></a>
   `);
