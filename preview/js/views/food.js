@@ -118,7 +118,7 @@ export function render() {
   <section class="card stagger">
     <div class="card-h">
       <div class="ico">${icon('bowl')}</div>
-      <div class="grow"><h3>خطة النهار</h3><div class="sub">${fmt(plan.kcal)} سعرة · ${fmt(plan.p)} غ بروتين · ${mp.meals.length} وجبات${Math.abs(plan.kcal - g.kcal) >= 40 ? ` · <b style="color:var(--sec)">${plan.kcal > g.kcal ?  : }${plan.kcal - g.kcal} سعرة على الهدف</b>` : ""}</div></div>
+      <div class="grow"><h3>خطة النهار</h3><div class="sub">${fmt(plan.kcal)} سعرة · ${fmt(plan.p)} غ بروتين · ${mp.meals.length} وجبات${Math.abs(plan.kcal - g.kcal) >= 40 ? ` · <b style="color:var(--sec)">${plan.kcal > g.kcal ? '+' : ''}${plan.kcal - g.kcal} سعرة على الهدف</b>` : ""}</div></div>
     </div>
     ${mp.meals.map((m, i) => {
       const mm = mealMacros(m);
