@@ -305,6 +305,16 @@ function buildAtLevel(basePlan, goals, level) {
   return meals;
 }
 
+function trimProtein(meals, targetP) {
+  const tot = totals(meals.flatMap(m => m.items));
+  if (!tot.p || tot.p <= targetP * 1.08) return meals;
+  const k = (targetP * 1.03) / tot.p;
+  return meals.map(m => ({
+    ...m,
+    items: m.items.map(([id, g]) => [id, ROLE.protein.includes(id) ? Math.max(15, Math.round((g * k) / 5) * 5) : g]),
+  }));
+}
+
 export function autoPlan(basePlan, goals, budgetDay) {
   const budget = Number(budgetDay) > 0 ? Number(budgetDay) : 1e9;
   let chosen = null, level = 0;
@@ -316,7 +326,9 @@ export function autoPlan(basePlan, goals, budgetDay) {
     if (lv === 0) chosen = { meals, cost, level: 0 };
   }
   if (!chosen) return null;
-  let meals = balance(chosen.meals, goals.kcal);
+  let meals = trimProtein(chosen.meals, goals.p);
+  meals = balance(meals, goals.kcal);
+  meals = trimProtein(meals, goals.p);
   let cost = costOf(meals.flatMap(m => m.items));
   let scaled = false;
   if (cost > budget * 1.02) {
