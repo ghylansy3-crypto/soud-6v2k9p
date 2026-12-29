@@ -127,32 +127,35 @@ const ROLE = {
 };
 const roleOf = id => Object.keys(ROLE).find(r => ROLE[r].includes(id));
 
-/* كيبدل المكونات اللي عندو فدار بلاصة اللي ما عندوش */
+/* كيبدل المكونات اللي عندو فدار بلاصة اللي ما عندوش (بلا ما يخرب تناسق الوجبة) */
 function preferOwned(meals) {
   const owned = Object.keys(PANTRY).filter(k => PANTRY[k]);
   if (!owned.length) return meals;
-  return meals.map(m => ({
-    ...m,
-    items: m.items.map(([id, g]) => {
+  return meals.map(m => {
+    const used = new Set(m.items.map(([id]) => id));
+    const items = m.items.map(([id, g]) => {
       if (PANTRY[id]) return [id, g];
       const role = roleOf(id);
       if (!role) return [id, g];
-      const cand = ROLE[role].filter(c => PANTRY[c] && FOODS[c]);
-      if (!cand.length) return [id, g];
       const src = FOODS[id];
-      // اختيار اللي كيقرب فالمعطيات
-      let best = cand[0], bestScore = Infinity;
+      if (!src) return [id, g];
+      const cand = ROLE[role].filter(c => PANTRY[c] && FOODS[c] && !used.has(c));
+      if (!cand.length) return [id, g];
+      let best = null, bestScore = Infinity;
       for (const c of cand) {
         const f = FOODS[c];
-        const sc = Math.abs((f.p + 0.1) / (src.p + 0.1) - 1) + Math.abs((f.kcal + 1) / (src.kcal + 1) - 1);
-        if (sc < bestScore) { bestScore = sc; best = c; }
+        const score = Math.abs((f.p + 0.1) / (src.p + 0.1) - 1) + Math.abs((f.kcal + 1) / (src.kcal + 1) - 1);
+        if (score < bestScore) { bestScore = score; best = c; }
       }
+      if (!best || bestScore > 0.9) return [id, g];
       const f = FOODS[best];
       const ratio = role === 'protein' ? (src.p || 1) / (f.p || 1) : (src.kcal || 1) / (f.kcal || 1);
       const ng = Math.max(10, Math.round((g * ratio) / 5) * 5);
+      used.add(best);
       return [best, ng];
-    }),
-  }));
+    });
+    return { ...m, items: mergeItems(items) };
+  });
 }
 
 /* كيمنع تكرار نفس البروتين فجوج وجبات (سردين فالفطور و العشا...) */
