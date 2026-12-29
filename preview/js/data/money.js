@@ -272,30 +272,33 @@ const perKcal = id => (FOODS[id] && FOODS[id].kcal > 0 ? priceOf(id) / (FOODS[id
 const cheapest = (pool, fn) => pool.filter(id => FOODS[id]).sort((a, b) => fn(a) - fn(b))[0];
 
 function buildAtLevel(basePlan, goals, level) {
-  const pPool = level === 0 ? POOL.cheapP : level === 1 ? POOL.midP : POOL.topP;
-  const prot = cheapest(pPool, perP);
-  const carb = cheapest(POOL.carb, perKcal);
-  const veg = cheapest(POOL.veg, perKcal);
-  const fat = cheapest(POOL.fat, perKcal);
-  if (!prot || !carb) return null;
+  const pPool = (level === 0 ? POOL.cheapP : level === 1 ? POOL.midP : POOL.topP).filter(id => FOODS[id]);
+  const pSorted = pPool.slice().sort((a, b) => perP(a) - perP(b));
+  const cSorted = POOL.carb.filter(id => FOODS[id]).slice().sort((a, b) => perKcal(a) - perKcal(b));
+  const vSorted = POOL.veg.filter(id => FOODS[id]).slice().sort((a, b) => perKcal(a) - perKcal(b));
+  const fSorted = POOL.fat.filter(id => FOODS[id]).slice().sort((a, b) => perKcal(a) - perKcal(b));
+  if (!pSorted.length || !cSorted.length) return null;
 
   const shares = [0.25, 0.38, 0.15, 0.22];
+  const protIdx = [0, 1 % pSorted.length, 2 % pSorted.length, 0];
+  const carbIdx = [0, 1 % cSorted.length, 0, 1 % cSorted.length];
+  const vegIdx = [0, 1 % vSorted.length, 2 % vSorted.length, 0];
+
   const meals = basePlan.map((m, i) => {
-    const mP = goals.p * shares[i];
+    const prot = pSorted[protIdx[i]];
+    const carb = cSorted[carbIdx[i]];
+    const veg = vSorted[vegIdx[i]];
+    const fat = fSorted[0];
+    const mP = goals.p * shares[i] * 0.85;
     const mK = goals.kcal * shares[i];
     const items = [];
-    const pg = Math.round((mP / FOODS[prot].p) * 100 / 5) * 5;
-    items.push([prot, Math.max(20, pg)]);
-    const vg = 100;
-    items.push([veg, vg]);
-    const fg = 10;
-    items.push([fat, fg]);
-    // الكارب كيكمل السعرات
+    items.push([prot, Math.max(20, Math.round((mP / FOODS[prot].p) * 100 / 5) * 5)]);
+    items.push([veg, 100]);
+    items.push([fat, 8]);
     const used = macrosOf(items).kcal;
     const rest = Math.max(60, mK - used);
-    const cg = Math.round((rest / FOODS[carb].kcal) * 100 / 5) * 5;
-    items.push([carb, Math.max(20, cg)]);
-    if (level === 2 && i === 0) items.push([cheapest(POOL.fruit, perKcal), 120]);
+    items.push([carb, Math.max(20, Math.round((rest / FOODS[carb].kcal) * 100 / 5) * 5)]);
+    if (level === 2 && i === 0) items.push([POOL.fruit[0], 120]);
     if (level === 2 && i === 2) items.push(['greek', 150]);
     return { slot: m.slot, ic: m.ic, time: m.time, items: mergeItems(items) };
   });
