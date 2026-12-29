@@ -41,7 +41,7 @@ export function render() {
   const loopN = [isOn(t, 'workout'), isOn(t, 'food'), enD].filter(Boolean).length;
   const y = addDays(t, -1);
   const missedY = diffDays(S.data.start, y) >= 0 && score(y) === 0 && !isMinDay(y) && !isOn(y, 'workout');
-  const nextLabel = `${ns.id} · ${ns.slot || ns.sub || ''}`.trim();
+  const nextLabel = `${ns.id} · ${ns.slot || ''}`.trim();
 
   const focus = done
     ? { act: 'go-prog', ic: 'chart', label: 'شوف التقدم ديالك' }

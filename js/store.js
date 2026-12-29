@@ -101,6 +101,7 @@ export function toggleCheck(k, id) {
 }
 export const score = k => CHECKS.filter(c => isOn(k, c.id)).length;
 export const isMinDay = k => !!(S.data.min && S.data.min[k]);
+export const loopDone = k => isOn(k, 'workout') && isOn(k, 'food') && enDone(k);
 export function markMin(k, type = 'walk') { (S.data.min || (S.data.min = {}))[k] = type; S.save(); }
 export function unmarkMin(k) { if (S.data.min) { delete S.data.min[k]; S.save(); } }
 export const dayDone = k => score(k) >= 4;
@@ -119,7 +120,7 @@ export function streak() {
   for (let i = 0; i < 400; i++) {
     const k = addDays(t, -i);
     if (diffDays(S.data.start, k) < 0) break;
-    if (dayDone(k) || isMinDay(k)) { run++; grace = 0; continue; }
+    if (dayDone(k) || isMinDay(k) || loopDone(k)) { run++; grace = 0; continue; }
     if (i === 0) continue;
     grace++;
     if (grace >= 2) break;
