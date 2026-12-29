@@ -468,3 +468,18 @@ input.money-range::-moz-range-thumb{width:20px;height:20px;border:3px solid var(
 .money-btns{margin-top:10px;display:flex;gap:8px}
 .money-btns .btn{flex:1;min-width:0;white-space:nowrap}
 .money-note{font-size:var(--t-xs);color:var(--dim);line-height:1.7;margin-top:10px;text-align:right}
+
+/* ---------- حلقة اليوم ---------- */
+.loop-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.loop-row:last-of-type{border-bottom:none}
+.loop-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--s2);border:1px solid var(--line);color:var(--dim)}
+.loop-ic svg{width:19px;height:19px}
+.loop-row.on .loop-ic{background:var(--sec-soft);border-color:var(--sec-line);color:var(--sec)}
+.loop-row .grow b{display:block;font-size:var(--t-sm);font-weight:600}
+.loop-row .grow span{display:block;font-size:var(--t-2xs);color:var(--dim2);margin-top:2px}
+.loop-row .btn{flex:0 0 auto;min-width:74px}
+.loop-win{display:flex;gap:8px;align-items:center;margin-top:12px;padding:11px 12px;border-radius:12px;
+  background:var(--sec-soft);border:1px solid var(--sec-line);color:var(--sec);font-size:var(--t-xs);line-height:1.5}
+.loop-win svg{width:18px;height:18px;flex:0 0 auto}
+.loop-hint{margin-top:10px;font-size:var(--t-xs);color:var(--dim2)}

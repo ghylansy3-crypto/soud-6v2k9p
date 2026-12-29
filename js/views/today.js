@@ -1,6 +1,6 @@
 /* صعود — شاشة النهار */
 import { $, $$, icon, esc, fmt, ring, fillRings, haptic, toast, openSheet, animateNum, burst, fmtDate, today, addDays, diffDays, dayName, dayShort } from '../core.js';
-import { S, CHECKS, isOn, toggleCheck, score, dayDone, streak, weekStreak, dayNumber, lastWeight, weightDelta, addWeight, foodTotals, enDone, enStreak, weekStats } from '../store.js';
+import { S, CHECKS, isOn, toggleCheck, score, dayDone, streak, weekStreak, dayNumber, lastWeight, weightDelta, addWeight, foodTotals, enDone, enStreak, weekStats, markMin, isMinDay, markEn } from '../store.js';
 import { PROGRAM } from '../data/workouts.js';
 import { qOfDay } from '../data/english.js';
 
@@ -38,6 +38,10 @@ export function render() {
   const missing = CHECKS.filter(c => !isOn(t, c.id));
   const done = dayDone(t);
   const ws7 = weekStats();
+  const loopN = [isOn(t, 'workout'), isOn(t, 'food'), enD].filter(Boolean).length;
+  const y = addDays(t, -1);
+  const missedY = diffDays(S.data.start, y) >= 0 && score(y) === 0 && !isMinDay(y) && !isOn(y, 'workout');
+  const nextLabel = `${ns.id} · ${ns.slot || ns.sub || ''}`.trim();
 
   const focus = done
     ? { act: 'go-prog', ic: 'chart', label: 'شوف التقدم ديالك' }
@@ -86,6 +90,37 @@ export function render() {
         <span>${dayShort(k)}</span><b class="n">${s < 0 ? '·' : s}</b></div>`).join('')}
     </div>
   </section>
+
+  <section class="card stagger loop">
+    <div class="card-h">
+      <div class="ico">${icon('flame')}</div>
+      <div class="grow"><h3>حلقة اليوم</h3><div class="sub">3 مهام · 60 ثانية و سالا</div></div>
+      <span class="chip ${loopN === 3 ? 'acc' : ''}">${loopN}/3</span>
+    </div>
+    ${[
+      { id: 'workout', ic: 'dumbbell', t: 'تمرين اليوم', s: `جلسة ${ns.id} · ${ns.time}`, on: isOn(t, 'workout') },
+      { id: 'food', ic: 'bowl', t: 'وجبة اليوم', s: `سجل ماكلة وحدة على الأقل`, on: isOn(t, 'food') },
+      { id: 'en', ic: 'globe', t: '5 دقايق إنجليزية', s: 'سؤال اليوم و 3 عبارات', on: enD },
+    ].map(r => `<div class="loop-row ${r.on ? 'on' : ''}">
+      <span class="loop-ic">${icon(r.ic)}</span>
+      <span class="grow"><b>${r.t}</b><span>${r.s}</span></span>
+      <button class="btn btn-sm ${r.on ? 'btn-soft' : 'btn-primary'}" data-loop="${r.id}">${r.on ? icon('check') + ' كمل' : 'دار'}</button>
+    </div>`).join('')}
+    ${loopN === 3
+      ? `<div class="loop-win">${icon('trophy')} <b>كملت الحلقة.</b> الستريك ${st.run} يوم. غدا: ${esc(nextLabel)}</div>`
+      : `<div class="loop-hint">${3 - loopN === 1 ? 'باقية مهمة وحدة و الستريك كيزيد' : `باقي ${3 - loopN} مهام و الستريك كيزيد`}</div>`}
+  </section>
+
+  ${missedY ? `<section class="card stagger" style="border-color:var(--acc-line)">
+    <div class="card-h">
+      <div class="ico">${icon('refresh')}</div>
+      <div class="grow"><h3>عوّض أمس</h3><div class="sub">أمس ما تسجل فيه والو. ما تخليهاش تكسر الستريك.</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-sm btn-primary" data-min="walk">${icon('steps')} دارت 5 دقايق</button>
+      <button class="btn btn-sm" data-min="rest">${icon('bed')} نهار راحة</button>
+    </div>
+  </section>` : ''}
 
   <section class="card stagger">
     <div class="card-h">
@@ -190,8 +225,36 @@ export function mount(root) {
     else if (on) toast('تسجل');
   }));
 
+  $$('[data-loop]', root).forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.loop;
+    const t = today();
+    if (id === 'en') {
+      if (!enDone(t)) { markEn(t, 5); haptic(12); toast('5 دقايق إنجليزية تسجلو'); }
+    } else if (!isOn(t, id)) {
+      toggleCheck(t, id); haptic(14);
+    }
+    refresh();
+  }));
+
+  $$('[data-min]', root).forEach(b => b.addEventListener('click', () => {
+    const y = addDays(today(), -1);
+    markMin(y, b.dataset.min);
+    haptic(12);
+    toast(b.dataset.min === 'rest' ? 'نهار راحة. الستريك محفوظ' : '5 دقايق مشي. الستريك محفوظ');
+    refresh();
+  }));
+
   const aw = $('[data-act="add-weight"]', root);
   if (aw) aw.addEventListener('click', (e) => { e.stopPropagation(); weightSheet(); });
+}
+
+function refresh() {
+  const m = document.getElementById('view');
+  if (!m) return;
+  m.innerHTML = render();
+  m.classList.remove('page-in'); void m.offsetWidth; m.classList.add('page-in');
+  fillRings(m);
+  mount(m);
 }
 
 export function weightSheet() {
